@@ -1,5 +1,7 @@
 'use client'
 
+import type { ReactNode } from 'react'
+import { GameHeader } from '@/components/layout/GameHeader'
 import { TOTAL_FRAMES } from '../utils/scoring'
 import type { FrameScore } from '../utils/scoring'
 
@@ -8,6 +10,7 @@ interface BowlingScorecardProps {
   currentFrame: number
   totalScore: number
   gameFinished: boolean
+  actions?: ReactNode
 }
 
 export function BowlingScorecard({
@@ -15,50 +18,64 @@ export function BowlingScorecard({
   currentFrame,
   totalScore,
   gameFinished,
+  actions,
 }: BowlingScorecardProps) {
   return (
-    <div className="pointer-events-none w-full max-w-4xl">
-      <div className="mb-2 flex items-center justify-between gap-3 px-1">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[11px] tracking-[0.22em] text-amber-200/70 uppercase">总分</span>
-          <span className="font-mono text-2xl font-black text-white tabular-nums">{totalScore}</span>
-        </div>
-        <div className="text-xs text-white/55">{gameFinished ? '十局结束' : `第 ${currentFrame} 局`}</div>
-      </div>
-      <div className="overflow-x-auto">
-        <div className="grid min-w-[640px] grid-cols-10 overflow-hidden rounded-xl border border-white/10 bg-black/45 backdrop-blur-md">
-          {frames.map((frame, index) => {
-            const active = !gameFinished && index === currentFrame - 1
-            const tenth = index === TOTAL_FRAMES - 1
-            return (
-              <div
-                key={index}
-                className={`border-white/10 ${index > 0 ? 'border-l' : ''} ${
-                  active ? 'bg-amber-400/15' : ''
-                }`}
-              >
-                <div className="border-b border-white/10 py-1 text-center text-[10px] tracking-wider text-white/50">
-                  {index + 1}
-                </div>
-                <div className={`grid h-8 ${tenth ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                  {frame.marks.map((mark, markIndex) => (
-                    <div
-                      key={`${index}-${markIndex}`}
-                      className={`flex items-center justify-center border-white/10 font-mono text-sm text-white ${
-                        markIndex > 0 ? 'border-l' : ''
-                      }`}
-                    >
-                      {mark}
-                    </div>
-                  ))}
-                </div>
-                <div className="border-t border-white/10 py-1 text-center font-mono text-sm text-amber-100 tabular-nums">
-                  {frame.cumulative ?? ''}
-                </div>
+    <div
+      className="w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-card/95 text-foreground shadow-md"
+      onKeyDown={event => event.stopPropagation()}
+      onKeyUp={event => event.stopPropagation()}
+    >
+      <GameHeader
+        compact
+        gameId="bowling"
+        className="pt-0 [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+        actions={
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="text-xs text-muted-foreground">
+              {gameFinished ? '十局结束' : `第 ${currentFrame} 局`}
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xs text-muted-foreground">总分</span>
+              <strong className="text-lg tabular-nums text-primary">{totalScore}</strong>
+            </div>
+            {actions}
+          </div>
+        }
+      />
+      <div className="grid grid-cols-10 border-t border-border text-center">
+        {frames.map((frame, index) => {
+          const active = !gameFinished && index === currentFrame - 1
+          const tenth = index === TOTAL_FRAMES - 1
+          return (
+            <div
+              key={index}
+              aria-current={active ? 'step' : undefined}
+              className={`min-w-0 border-border ${index > 0 ? 'border-l' : ''} ${
+                active ? 'bg-primary/10' : ''
+              }`}
+            >
+              <div className="border-b border-border py-0.5 text-[10px] font-medium text-muted-foreground">
+                {index + 1}
               </div>
-            )
-          })}
-        </div>
+              <div className={`grid h-5 sm:h-6 ${tenth ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                {frame.marks.map((mark, markIndex) => (
+                  <div
+                    key={`${index}-${markIndex}`}
+                    className={`flex items-center justify-center border-border text-[11px] font-medium tabular-nums sm:text-sm ${
+                      markIndex > 0 ? 'border-l' : ''
+                    }`}
+                  >
+                    {mark}
+                  </div>
+                ))}
+              </div>
+              <div className="min-h-4 border-t border-border text-xs font-bold tabular-nums text-foreground sm:text-sm">
+                {frame.cumulative ?? ''}
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

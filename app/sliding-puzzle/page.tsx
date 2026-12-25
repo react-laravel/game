@@ -55,47 +55,24 @@ function SlidingPuzzleGame() {
   }
 
   return (
-    <GameStage title="滑块拼图" rules={GAME_RULES} contentClassName="items-center">
+    <GameStage gameId="sliding-puzzle" title="滑块拼图" rules={GAME_RULES} contentClassName="items-center pt-3 sm:pt-5">
       <div className="mx-auto flex w-full max-w-md flex-col">
-        <GameHud className="mb-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Button
-                variant={difficulty === 3 ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => startGame(3)}
-              >
-                3×3
-              </Button>
-              <Button
-                variant={difficulty === 4 ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => startGame(4)}
-              >
-                4×4
-              </Button>
-              <Button
-                variant={difficulty === 5 ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => startGame(5)}
-              >
-                5×5
-              </Button>
+        <GameHud className="mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-1.5" role="group" aria-label="拼图难度">
+              {([3, 4, 5] as const).map(level => (
+                <Button key={level} size="sm" variant={difficulty === level ? 'default' : 'outline'}
+                  aria-pressed={difficulty === level} onClick={() => startGame(level)}>
+                  {level}×{level}
+                </Button>
+              ))}
             </div>
-            <Button variant="outline" size="sm" onClick={restartGame}>
-              重新开始
-            </Button>
+            <Button variant="outline" size="sm" onClick={restartGame}>重新开始</Button>
           </div>
         </GameHud>
 
         <div className="relative">
-          {completionMessage && (
-            <p className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-300">
-              {completionMessage}
-            </p>
-          )}
-
-          <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/50 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.12)] backdrop-blur-sm">
+          <div className="rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
             <div key={`game-${difficulty}-${gameKey}`}>
               <SlidingPuzzle size={difficulty} onComplete={handleGameComplete} />
             </div>
@@ -103,7 +80,7 @@ function SlidingPuzzleGame() {
 
           <GameResultOverlay open={!!completionMessage} eyebrow="完成" title={completionMessage}>
             <Button
-              className="mt-6 w-full bg-amber-400 py-5 font-bold text-zinc-950 hover:bg-amber-300"
+              className="mt-5 w-full"
               onClick={restartGame}
             >
               再玩一次

@@ -3,44 +3,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { createBoard, isSolved, isValidMove } from '../utils/board'
 
-// 内联组件 - 计时器
-function Timer({ startTime, completedAt }: { startTime: Date; completedAt: Date | null }) {
-  const [time, setTime] = useState(0)
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = completedAt ?? new Date()
-      setTime(Math.floor((now.getTime() - startTime.getTime()) / 1000))
-    }
-    updateTime()
-    if (completedAt) return
-    const interval = setInterval(updateTime, 1000)
-
-    return () => clearInterval(interval)
-  }, [startTime, completedAt])
-
-  const minutes = Math.floor(time / 60)
-  const seconds = time % 60
-
-  return (
-    <div className="text-center font-mono">
-      <div className="text-sm text-gray-500">用时</div>
-      <div className="font-semibold">
-        {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
-      </div>
-    </div>
-  )
-}
-
-// 内联组件 - 移动次数
-function MoveCounter({ moves }: { moves: number }) {
-  return (
-    <div className="text-center">
-      <div className="text-sm text-gray-500">移动次数</div>
-      <div className="font-semibold">{moves}</div>
-    </div>
-  )
-}
+import { Timer } from './Timer'
+import { MoveCounter } from './MoveCounter'
 
 // 主游戏组件
 interface PuzzleProps {
@@ -150,14 +114,14 @@ export default function SlidingPuzzle({ size, onComplete }: PuzzleProps) {
   }, [board, isComplete, size, moveTile])
 
   return (
-    <div className="w-full p-4">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="w-full">
+      <div className="mb-3 grid grid-cols-2 divide-x divide-border rounded-xl bg-muted py-2.5">
         <MoveCounter moves={moves} />
         <Timer startTime={startTime} completedAt={completedAt} />
       </div>
 
       <div
-        className="grid gap-1"
+        className="grid gap-1.5 rounded-xl bg-muted p-2"
         style={{
           gridTemplateColumns: `repeat(${size}, 1fr)`,
           aspectRatio: '1/1',
@@ -171,16 +135,16 @@ export default function SlidingPuzzle({ size, onComplete }: PuzzleProps) {
             onClick={() => moveTile(index)}
             aria-label={value === 0 ? '空位' : `移动方块 ${value}`}
             disabled={isComplete || value === 0 || !isValidMove(index, board, size)}
-            className={`flex items-center justify-center rounded-md transition-all select-none ${
+            className={`flex items-center justify-center rounded-lg border font-semibold tabular-nums transition-all select-none ${
               value === 0
-                ? 'border-muted border border-dashed bg-transparent'
-                : 'bg-primary text-primary-foreground enabled:hover:bg-primary/80 enabled:cursor-pointer shadow enabled:active:scale-95 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-            } ${isComplete ? 'border-green-400' : ''} `}
+                ? 'border-dashed border-muted-foreground/50 bg-transparent'
+                : 'border-border bg-card text-foreground shadow-sm enabled:cursor-pointer enabled:border-primary/60 enabled:text-primary enabled:hover:bg-primary/10 enabled:active:scale-95 disabled:cursor-default'
+            }`}
             style={{
               aspectRatio: '1/1',
               userSelect: 'none',
               WebkitTapHighlightColor: 'transparent',
-              fontSize: size > 3 ? '1rem' : '1.25rem',
+              fontSize: size > 3 ? 'clamp(1.1rem, 5vw, 1.6rem)' : 'clamp(1.5rem, 7vw, 2.1rem)',
               fontWeight: 'bold',
             }}
           >

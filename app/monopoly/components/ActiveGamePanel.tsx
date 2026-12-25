@@ -59,11 +59,11 @@ export function ActiveGamePanel({
   onLeaveJail,
 }: ActiveGamePanelProps) {
   return (
-    <div className="grid size-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden [@media_(orientation:landscape)]:grid-cols-[minmax(360px,1fr)_minmax(360px,1fr)] [@media_(orientation:landscape)]:grid-rows-1">
-      <div className="flex min-h-0 flex-col gap-3 overflow-hidden">
-        <div className="flex items-center justify-between gap-3 rounded-md bg-white/75 px-3 py-2 dark:bg-stone-950/45">
+    <div className="grid size-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden [@media_(orientation:landscape)]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] [@media_(orientation:landscape)]:grid-rows-1">
+      <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-card px-3 py-2">
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold text-stone-950 dark:text-stone-50">
+            <div className="truncate text-sm font-semibold text-foreground">
               第 {Math.min(room.round, room.max_rounds)} / {room.max_rounds} 轮 ·{' '}
               {currentPlayer?.name ?? '等待开始'}
             </div>
@@ -86,22 +86,22 @@ export function ActiveGamePanel({
                 type="button"
                 key={player.id}
                 className={cn(
-                  'relative min-w-0 overflow-hidden rounded-md bg-white/75 px-2 py-1.5 text-left transition-all duration-200 hover:bg-white focus:ring-2 focus:ring-amber-400 focus:outline-none dark:bg-stone-950/45 dark:hover:bg-stone-900',
+                  'relative min-w-0 overflow-hidden rounded-xl bg-card px-2 py-1.5 text-left transition-all duration-200 hover:bg-muted focus:ring-2 focus:ring-ring focus:outline-none',
                   isActivePlayer &&
-                    'bg-amber-50/80 shadow-[inset_3px_0_0_rgb(245,158,11)] dark:bg-amber-950/25'
+                    'bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]'
                 )}
                 onClick={() => onOpenAssets(player.id)}
                 aria-label={`查看${player.name}资产，现金${formatMoney(player.cash)}，总资产${formatMoney(netWorth)}`}
               >
-                <div className="truncate text-xs font-medium text-stone-900 dark:text-stone-100">
+                <div className="truncate text-xs font-medium text-foreground">
                   {player.name}
                   {player.type === 'computer' ? ' · 电脑' : ''}
                 </div>
-                <div className="mt-0.5 truncate font-mono text-sm font-semibold text-stone-950 dark:text-stone-50">
+                <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
                   {formatMoney(player.cash)}/{formatMoney(netWorth)}
                 </div>
                 {playerStatus && (
-                  <div className="truncate text-[10px] text-stone-500 dark:text-stone-400">
+                  <div className="truncate text-[10px] text-muted-foreground">
                     {playerStatus}
                   </div>
                 )}
@@ -110,8 +110,8 @@ export function ActiveGamePanel({
           })}
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col rounded-md bg-white/75 p-3 dark:bg-stone-950/45">
-          <div className="grid shrink-0 gap-3 [@media_(orientation:landscape)]:grid-cols-[auto_minmax(0,1fr)] [@media_(orientation:landscape)]:items-center">
+        <div className="flex flex-1 flex-col rounded-xl bg-card p-3">
+          <div className="grid shrink-0 gap-3 [@media_(orientation:landscape)_and_(min-width:900px)]:grid-cols-[auto_minmax(0,1fr)] [@media_(orientation:landscape)_and_(min-width:900px)]:items-center">
             <div className="flex flex-col items-center justify-center gap-2">
               <div className="p-1.5">
                 <Dice value={diceValue} rolling={rolling} />
@@ -121,8 +121,8 @@ export function ActiveGamePanel({
                   <span
                     key={phase}
                     className={cn(
-                      'h-1 w-4 rounded-full bg-stone-200 transition-colors dark:bg-stone-700',
-                      animationPhase === phase && 'bg-amber-500 dark:bg-amber-400'
+                      'h-1 w-4 rounded-full bg-border transition-colors',
+                      animationPhase === phase && 'bg-primary'
                     )}
                   />
                 ))}
@@ -169,12 +169,12 @@ export function ActiveGamePanel({
           </div>
 
           {currentProperty && (
-            <div className="mt-3 shrink-0 rounded-md bg-stone-50 p-2.5 text-sm text-stone-700 dark:bg-stone-900 dark:text-stone-300">
+            <div className="mt-3 shrink-0 rounded-xl bg-muted p-2.5 text-sm text-foreground">
               <div className="flex items-center gap-2">
-                <CircleDollarSign className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <CircleDollarSign className="size-4 shrink-0 text-primary" />
                 <div className="min-w-0">
                   <div className="truncate font-medium">{currentProperty.name}</div>
-                  <div className="truncate text-xs text-stone-500 dark:text-stone-400">
+                  <div className="truncate text-xs text-muted-foreground">
                     {formatMoney(currentProperty.price)} · 过路费{' '}
                     {formatMoney(currentProperty.current_rent)} · 房屋 {currentProperty.houses}/
                     {MAX_HOUSES_PER_PROPERTY}
@@ -188,7 +188,7 @@ export function ActiveGamePanel({
       </div>
       <EventLogPanel
         events={events}
-        className="rounded-md border border-stone-200 bg-white/75 p-2 dark:border-stone-800 dark:bg-stone-950/45"
+        className="rounded-xl border border-border bg-card p-2"
       />
     </div>
   )

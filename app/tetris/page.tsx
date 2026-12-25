@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { GameResultOverlay, GameStage } from '@/components/game'
+import { GameHud, GameResultOverlay, GameStage } from '@/components/game'
 import { useTetrisGame } from './hooks/useTetrisGame'
 import { useKeyboardControls } from './hooks/useKeyboardControls'
 import { GameBoard } from './components/GameBoard'
@@ -74,16 +74,14 @@ export default function TetrisGame() {
 
   return (
     <GameStage
+      gameId="tetris"
       title="俄罗斯方块"
       rules={TETRIS_RULES}
-      fill
-      className="bg-zinc-950 text-white"
       actions={
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="text-white hover:bg-white/10"
           onClick={toggleSound}
           aria-label={soundMuted ? '开启音效' : '关闭音效'}
           title={soundMuted ? '开启音效' : '关闭音效'}
@@ -92,43 +90,32 @@ export default function TetrisGame() {
         </Button>
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
+      <div className="mx-auto my-auto grid w-full max-w-[28rem] gap-3">
         <div className="relative">
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-300/10 to-transparent" />
-            <div className="relative z-10 flex gap-4">
-              <div className="flex flex-col">
-                <GameBoard board={gameState.board} currentPiece={gameState.currentPiece} />
-              </div>
-              <div className="flex w-32 flex-col gap-3 sm:w-40">
-                <NextPieceDisplay nextPiece={gameState.nextPiece} isClient={gameState.isClient} />
-                <GameInfo
-                  score={gameState.score}
-                  lines={gameState.lines}
-                  level={gameState.level}
-                  bestScore={bestScore}
-                />
-                {!gameState.gameOver && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={`h-8 border-white/15 bg-white/5 font-mono text-[10px] text-white hover:bg-white/10 ${
-                      gameState.paused ? 'bg-amber-500/15 text-amber-200' : ''
-                    }`}
-                    onClick={togglePause}
-                  >
-                    PAUSE
-                  </Button>
-                )}
-              </div>
+          <GameHud className="grid grid-cols-[minmax(0,1fr)_minmax(6rem,0.62fr)] items-start gap-2 sm:gap-4">
+            <GameBoard board={gameState.board} currentPiece={gameState.currentPiece} />
+            <div className="grid min-w-0 gap-3">
+              <NextPieceDisplay nextPiece={gameState.nextPiece} isClient={gameState.isClient} />
+              <GameInfo
+                score={gameState.score}
+                lines={gameState.lines}
+                level={gameState.level}
+                bestScore={bestScore}
+              />
+              {!gameState.gameOver && (
+                <Button
+                  variant={gameState.paused ? 'default' : 'outline'}
+                  aria-pressed={gameState.paused}
+                  onClick={togglePause}
+                >
+                  {gameState.paused ? '继续游戏' : '暂停'}
+                </Button>
+              )}
             </div>
-          </div>
-          <GameResultOverlay open={gameState.gameOver} eyebrow="GAME OVER" title="游戏结束">
-            <p className="mt-3 text-sm text-white/55">得分 {gameState.score.toLocaleString()}</p>
-            <Button
-              className="mt-6 w-full bg-amber-400 py-5 font-bold text-zinc-950 hover:bg-amber-300"
-              onClick={resetGame}
-            >
+          </GameHud>
+          <GameResultOverlay open={gameState.gameOver} title="游戏结束">
+            <p className="mt-3 text-sm text-muted-foreground">得分 {gameState.score.toLocaleString()}</p>
+            <Button className="mt-6 w-full" onClick={resetGame}>
               重新开始
             </Button>
           </GameResultOverlay>

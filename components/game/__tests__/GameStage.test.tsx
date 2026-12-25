@@ -13,7 +13,7 @@ vi.mock('@/components/ui/game-rules-dialog', () => ({
 describe('GameStage', () => {
   it('renders title, rules, and hud stats', () => {
     render(
-      <GameStage title="贪吃蛇" rules={['不能撞墙']} actions={<button type="button">重置</button>}>
+      <GameStage gameId="snake" title="贪吃蛇" rules={['不能撞墙']} actions={<button type="button">重置</button>}>
         <GameHud>
           <GameStat label="当前分数" value={120} />
         </GameHud>
@@ -21,6 +21,7 @@ describe('GameStage', () => {
     )
 
     expect(screen.getByRole('heading', { name: '贪吃蛇' })).toBeInTheDocument()
+    expect(screen.getByText('经典街机')).toBeVisible()
     expect(screen.getByTestId('game-rules-dialog')).toHaveAttribute(
       'data-title',
       '贪吃蛇游戏规则'

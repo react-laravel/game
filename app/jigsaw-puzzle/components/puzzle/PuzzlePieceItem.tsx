@@ -41,10 +41,9 @@ export const PuzzlePieceItem = memo<PuzzlePieceItemProps>(
     if (piece.isPlaced) {
       return (
         <div
-          className="relative flex items-center justify-center rounded border-2 border-dashed border-gray-200 bg-gray-50/30 opacity-30"
+          className="relative flex aspect-square w-full items-center justify-center rounded-md border-2 border-dashed border-border bg-muted opacity-50"
           style={{
-            width: `${pieceSize}px`,
-            height: `${pieceSize}px`,
+            maxWidth: `${pieceSize}px`,
           }}
         />
       )
@@ -53,21 +52,29 @@ export const PuzzlePieceItem = memo<PuzzlePieceItemProps>(
     return (
       <div
         key={piece.id}
+        role="button"
+        tabIndex={0}
+        aria-label={`选择图片块 ${piece.id + 1}`}
+        aria-pressed={isDragged}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onClick(piece.id)
+          }
+        }}
         data-piece-id={piece.id}
-        className={`relative flex items-center justify-center rounded border-2 transition-all duration-200 ${
+        className={`relative flex aspect-square w-full items-center justify-center rounded-md border-2 transition-all duration-200 ${
           isDragged
-            ? 'scale-105 border-blue-400 bg-blue-50 shadow-md'
-            : 'cursor-pointer border-gray-300 bg-white hover:border-blue-400 hover:shadow-sm'
+            ? 'scale-105 border-primary bg-primary/10 shadow-md'
+            : 'cursor-pointer border-border bg-card hover:border-primary hover:shadow-sm'
         }`}
         style={{
-          width: `${pieceSize}px`,
-          height: `${pieceSize}px`,
-          backgroundSize: getBackgroundSize(pieceSize, size, imageDimensions),
+          maxWidth: `${pieceSize}px`,
+          backgroundSize: getBackgroundSize(size, imageDimensions),
           backgroundImage: `url(${imageUrl})`,
           backgroundPosition: getBackgroundPosition(
             piece.row,
             piece.col,
-            pieceSize,
             size,
             imageDimensions
           ),
@@ -100,26 +107,25 @@ export const PuzzlePieceItem = memo<PuzzlePieceItemProps>(
               transform: 'translateX(-50%)',
             }}
           >
-            <div className="relative rounded-lg border bg-white p-3 shadow-2xl">
+            <div className="relative rounded-lg border bg-popover p-3 shadow-2xl">
               <div
                 className="h-40 w-40 rounded border"
                 style={{
                   backgroundImage: `url(${imageUrl})`,
-                  backgroundSize: getBackgroundSize(40, size, imageDimensions),
+                  backgroundSize: getBackgroundSize(size, imageDimensions),
                   backgroundPosition: getBackgroundPosition(
                     piece.row,
                     piece.col,
-                    40,
                     size,
                     imageDimensions
                   ),
                   backgroundRepeat: 'no-repeat',
                 }}
               />
-              <div className="mt-2 text-center text-xs text-gray-600">拼图块 {piece.id + 1}</div>
+              <div className="mt-2 text-center text-xs text-popover-foreground">拼图块 {piece.id + 1}</div>
               {/* 小箭头指向拼图块 */}
               <div className="absolute top-full left-1/2 -translate-x-1/2 transform">
-                <div className="h-0 w-0 border-t-4 border-r-4 border-l-4 border-t-white border-r-transparent border-l-transparent"></div>
+                <div className="h-0 w-0 border-t-4 border-r-4 border-l-4 border-t-popover border-r-transparent border-l-transparent"></div>
               </div>
             </div>
           </div>

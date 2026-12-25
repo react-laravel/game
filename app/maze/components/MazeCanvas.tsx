@@ -56,7 +56,7 @@ const MazeCanvas = forwardRef<HTMLCanvasElement>((_props, ref) => {
     const resolveThemeColor = (variable: string, fallbackColor: string) => {
       const value = rootStyles.getPropertyValue(variable).trim()
       if (!value) return fallbackColor
-      return value.includes('(') ? value : `hsl(${value})`
+      return value
     }
 
     const wallColor = resolveThemeColor('--muted-foreground', '#666')
@@ -137,17 +137,19 @@ const MazeCanvas = forwardRef<HTMLCanvasElement>((_props, ref) => {
   }, [drawMaze])
 
   useEffect(() => {
-    const handleResize = () => {
-      drawMaze()
+    // Theme changes recolor the canvas even when the player is stationary.
+    const observer = new MutationObserver(drawMaze)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    window.addEventListener('resize', drawMaze)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', drawMaze)
     }
-
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
   }, [drawMaze])
 
   return (
     <div
-      className="bg-background relative w-full overflow-hidden"
+      className="relative mx-auto w-full overflow-hidden rounded-lg bg-card"
       style={{
         aspectRatio: `${layoutHint.cols} / ${layoutHint.rows}`,
         maxHeight: '70vh',

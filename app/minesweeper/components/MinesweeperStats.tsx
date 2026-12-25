@@ -8,15 +8,11 @@ export function MinesweeperStats({ gamesPlayed, gamesWon, bestTime }: Minesweepe
   const winRate = gamesPlayed > 0 ? Math.round((gamesWon / gamesPlayed) * 100) : 0
 
   return (
-    <div className="text-muted-foreground text-xs">
-      <div className="flex justify-center gap-8">
-        <div className="text-center">
-          <div>游戏: {gamesPlayed}</div>
-          <div>胜利: {gamesWon}</div>
-        </div>
-        <div className="text-center">胜率: {winRate}%</div>
-        <div className="text-center">最佳: {bestTime > 0 ? `${bestTime}s` : '-'}</div>
-      </div>
+    <div className="flex w-full max-w-xl flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+      <span>游戏: {gamesPlayed}</span>
+      <span>胜利: {gamesWon}</span>
+      <span>胜率: {winRate}%</span>
+      <span>最佳: {bestTime > 0 ? `${bestTime}s` : '—'}</span>
     </div>
   )
 }

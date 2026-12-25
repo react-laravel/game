@@ -5,7 +5,7 @@ import { GameAuthGate } from '@/components/GameAuthGate'
 import { GameThemeProvider } from '@/components/GameThemeProvider'
 import { GameQuickMenu } from '@/components/GameQuickMenu'
 import { GameActivityTracker } from '@/components/home/GameActivityTracker'
-import { GAME_THEME_STORAGE_KEY } from '@/lib/theme'
+import { GAME_CANVAS_COLORS, GAME_THEME_STORAGE_KEY } from '@/lib/theme'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  themeColor: GAME_CANVAS_COLORS.light,
 }
 
 const themeBootstrapScript = `
@@ -28,7 +28,7 @@ const themeBootstrapScript = `
       ? storedTheme
       : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     const isDark = theme === 'dark'
-    const backgroundColor = isDark ? '#0a0a0a' : '#ffffff'
+    const backgroundColor = isDark ? '${GAME_CANVAS_COLORS.dark}' : '${GAME_CANVAS_COLORS.light}'
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.style.colorScheme = theme
     document.documentElement.style.backgroundColor = backgroundColor

@@ -35,13 +35,13 @@ export function Game2048Header({
   onToggleGyroscope,
 }: Game2048HeaderProps) {
   return (
-    <GameHud className="mb-4">
-      <div className="mb-3 grid grid-cols-2 gap-4">
+    <GameHud className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="grid min-w-32 flex-1 grid-cols-2 gap-2">
         <GameStat label="当前分数" value={score} />
         <GameStat label="最高分" value={bestScore} />
       </div>
 
-      <div className="flex items-center justify-end space-x-2">
+      <div className="flex flex-wrap items-center gap-2">
         {showGyroscope && (
           <Button
             variant={gyroscopeEnabled ? 'default' : 'outline'}

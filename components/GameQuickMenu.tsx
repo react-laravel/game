@@ -44,18 +44,18 @@ function defaultPosition(): Position {
   })
 }
 
-function readStoredPosition(): Position {
+function readStoredPosition(): Position | null {
   try {
     const stored = window.localStorage.getItem(POSITION_STORAGE_KEY)
-    if (!stored) return defaultPosition()
+    if (!stored) return null
     const parsed = JSON.parse(stored) as Partial<Position>
     if (
       typeof parsed.x !== 'number' || typeof parsed.y !== 'number' ||
       !Number.isFinite(parsed.x) || !Number.isFinite(parsed.y)
-    ) return defaultPosition()
-    return clampPosition({ x: parsed.x, y: parsed.y })
+    ) return null
+    return { x: parsed.x, y: parsed.y }
   } catch {
-    return defaultPosition()
+    return null
   }
 }
 
@@ -66,7 +66,7 @@ export function GameQuickMenu() {
   const [open, setOpen] = useState(false)
   const [menuPathname, setMenuPathname] = useState(pathname)
   const [position, setPosition] = useState<Position | null>(null)
-  const positionRef = useRef<Position | null>(null)
+  const customPositionRef = useRef<Position | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -103,29 +103,24 @@ export function GameQuickMenu() {
   }, [open])
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const nextPosition = readStoredPosition()
-      positionRef.current = nextPosition
-      setPosition(nextPosition)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [])
-
-  useEffect(() => {
+    customPositionRef.current = readStoredPosition()
     const handleResize = () => {
-      const nextPosition = clampPosition(positionRef.current ?? defaultPosition())
-      positionRef.current = nextPosition
-      setPosition(nextPosition)
+      const preferred = customPositionRef.current
+      setPosition(preferred ? clampPosition(preferred) : defaultPosition())
     }
+    const frame = window.requestAnimationFrame(handleResize)
     window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', handleResize)
+    }
   }, [])
 
   if (pathname === '/' || pathname.startsWith('/auth/callback')) return null
 
   const updatePosition = (nextPosition: Position) => {
     const clamped = clampPosition(nextPosition)
-    positionRef.current = clamped
+    customPositionRef.current = clamped
     setPosition(clamped)
   }
 
@@ -164,7 +159,7 @@ export function GameQuickMenu() {
 
     if (drag.moved) {
       suppressClickRef.current = true
-      const currentPosition = positionRef.current
+      const currentPosition = customPositionRef.current
       if (currentPosition) {
         try {
           window.localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(currentPosition))
@@ -190,12 +185,12 @@ export function GameQuickMenu() {
     : { right: 22, bottom: 28 }
 
   const actionButtonClass =
-    'flex size-11 shrink-0 items-center justify-center rounded-full border border-border/80 bg-popover text-popover-foreground shadow-lg backdrop-blur-md transition hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+    'flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-popover text-popover-foreground shadow-md backdrop-blur-md transition hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
   return (
     <div
       ref={wrapperRef}
-      className="fixed z-[999] print:hidden"
+      className="fixed z-[110] print:hidden"
       style={wrapperStyle}
       data-testid="game-quick-menu"
       suppressHydrationWarning
@@ -263,7 +258,7 @@ export function GameQuickMenu() {
       <button
         ref={buttonRef}
         type="button"
-        className={`group relative flex size-[52px] touch-none items-center justify-center rounded-full border border-white/15 bg-slate-950 text-white shadow-[0_10px_32px_rgba(0,0,0,0.35)] transition-shadow select-none hover:shadow-[0_12px_36px_rgba(0,0,0,0.45)] active:cursor-grabbing ${
+        className={`group relative flex size-[52px] touch-none items-center justify-center rounded-2xl border border-foreground/15 bg-primary text-primary-foreground shadow-md transition-shadow select-none hover:shadow-lg active:cursor-grabbing ${
           open ? 'ring-primary ring-2 ring-offset-2 ring-offset-background' : ''
         }`}
         aria-label={open ? '收起游戏快捷菜单' : '展开游戏快捷菜单'}
@@ -298,7 +293,7 @@ export function GameQuickMenu() {
         }}
       >
         <Gamepad2 className="size-6 transition-transform group-hover:scale-105" />
-        <Grip className="absolute right-1 bottom-1 size-3 text-white/45" />
+        <Grip className="absolute right-1 bottom-1 size-3 opacity-60" />
       </button>
     </div>
   )

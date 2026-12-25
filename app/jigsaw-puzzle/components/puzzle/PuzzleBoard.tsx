@@ -11,8 +11,8 @@ interface PuzzleBoardProps {
   selectedPlacedPiece: number | null
   draggedPiece: number | null
   imageUrl: string
-  getBackgroundSize: (pieceSize: number) => string
-  getBackgroundPosition: (row: number, col: number, pieceSize: number) => string
+  getBackgroundSize: () => string
+  getBackgroundPosition: (row: number, col: number) => string
   onSlotClick: (slotId: number) => void
   onDragOver: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent, slotId: number) => void
@@ -36,15 +36,15 @@ export const PuzzleBoard = React.memo(function PuzzleBoard({
   onDragOver,
   onDrop,
 }: PuzzleBoardProps) {
-  const pieceSize = puzzleSize / size
-
   return (
     <div
-      className="relative grid rounded-xl border-2 border-gray-300 bg-white shadow-lg"
+      role="group"
+      aria-label="拼图棋盘"
+      className="relative grid aspect-square w-full overflow-hidden rounded-xl border border-border bg-muted"
       style={{
-        gridTemplateColumns: `repeat(${size}, 1fr)`,
-        width: `${puzzleSize}px`,
-        height: `${puzzleSize}px`,
+        gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+        gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+        maxWidth: `${puzzleSize}px`,
       }}
     >
       {slots.map(slot => {
@@ -61,7 +61,6 @@ export const PuzzleBoard = React.memo(function PuzzleBoard({
             isSelected={isSelected}
             isWronglyPlaced={isWronglyPlaced}
             imageUrl={imageUrl}
-            pieceSize={pieceSize}
             getBackgroundSize={getBackgroundSize}
             getBackgroundPosition={getBackgroundPosition}
             onSlotClick={onSlotClick}

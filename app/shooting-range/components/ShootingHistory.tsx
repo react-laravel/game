@@ -54,13 +54,12 @@ export function ShootingHistory({ onClose, highlightLatestSession = false }: Sho
   const recentSessions = filteredHistory.slice(0, 10)
 
   return (
-    <div className="flex w-full flex-1 items-center justify-center pb-10">
-      <Card className="border-border/70 relative w-full max-w-4xl overflow-hidden p-0 shadow-2xl">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-amber-400 to-cyan-400" />
+    <div className="mx-auto flex w-full max-w-5xl flex-1 items-start justify-center px-3 py-4 sm:px-6">
+      <Card className="w-full overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-border/60 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-300/10 ring-1 ring-cyan-200/20">
-              <BarChart3 className="h-5 w-5 text-cyan-200" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h2 className="text-xl font-bold">训练记录</h2>
@@ -74,8 +73,8 @@ export function ShootingHistory({ onClose, highlightLatestSession = false }: Sho
 
         <div className="space-y-6 p-6 sm:p-8">
           {history.length > 0 && history.length <= 2 && (
-            <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/8 px-4 py-3 text-sm leading-6 text-foreground/85">
-              <span className="font-semibold text-cyan-700 dark:text-cyan-200">继续加油！</span>
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm leading-6 text-foreground/85">
+              <span className="font-semibold text-primary">继续加油！</span>
               多完成几场训练，趋势图和各模式最佳成绩会更清晰。试试不同专项卡片感受差异。
             </div>
           )}

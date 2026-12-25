@@ -177,120 +177,65 @@ export default function MoonDiceGame(_props: MoonDiceGameProps) {
           : '平局'
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div
-        className={cn(
-          'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-emerald-900/25',
-          'bg-gradient-to-b from-emerald-800 via-emerald-900 to-emerald-950 shadow-inner'
-        )}
-      >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,255,255,0.14),transparent_55%)]" />
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+      <GameHud className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-lg font-bold tabular-nums">第 {currentRoundNumber} 轮</h2>
+          <span className="text-sm text-muted-foreground">{currentPlayerState.name}出手</span>
+        </div>
+        <Button type="button" size="sm" variant="outline" onClick={handleReset}>重置</Button>
+      </GameHud>
 
-        <div className="relative flex min-h-0 flex-1 flex-col gap-4 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleReset}
-              className="border-white/15 bg-black/20 text-emerald-50/80 hover:bg-black/30 hover:text-emerald-50"
-            >
-              重置
-            </Button>
-            <Button
-              type="button"
-              size="lg"
-              onClick={handleRoll}
-              disabled={rolling}
-              className="min-w-[12rem] px-6 text-base font-bold shadow-lg"
-            >
-              {rolling ? '摇骰子中…' : `轮到 ${currentPlayerState.name} 摇骰子`}
-            </Button>
-          </div>
-
-          <p className="rounded-full bg-black/25 px-4 py-2 text-center text-sm text-emerald-50/95">
-            {message}
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-6">
-            {Array.from({ length: DICE_COUNT }).map((_, index) => (
+      <section aria-label="骰桌" className="rounded-2xl border border-emerald-950/35 bg-[radial-gradient(ellipse_at_top,#2f6955,#153e34_80%)] p-3 text-center text-white shadow-sm sm:p-5">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-amber-200/30 px-3 py-6 sm:py-8">
+          <div className="grid grid-cols-3 justify-items-center gap-2 sm:grid-cols-6 sm:gap-4">
+            {Array.from({ length: DICE_COUNT }, (_, index) => (
               <MoonDiceDie key={index} value={dice[index]} rolling={rolling} />
             ))}
           </div>
-
-          <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
-            {[
-              { key: 'A' as const, state: playerA },
-              { key: 'B' as const, state: playerB },
-            ].map(({ key, state }) => (
-              <GameHud
-                key={key}
-                className={cn(
-                  'flex min-h-0 flex-col border-white/10 bg-black/25 p-4',
-                  currentPlayer === key && 'ring-2 ring-primary/50'
-                )}
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold tracking-wide text-emerald-100/70 uppercase">
-                      {key === 'A' ? '玩家一' : '玩家二'}
-                    </span>
-                    {currentPlayer === key && (
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                        当前出手
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-emerald-100/70">
-                    总额：
-                    <span className="font-bold tabular-nums text-emerald-50">{state.score}</span>
-                  </div>
-                </div>
-                <div className="mt-3 max-h-40 min-h-0 space-y-1 overflow-y-auto text-xs">
-                  {state.rounds.length === 0 ? (
-                    <p className="text-emerald-100/50">暂时还没有记录</p>
-                  ) : (
-                    state.rounds
-                      .slice()
-                      .reverse()
-                      .map(round => (
-                        <div
-                          key={`${state.name}-${round.round}`}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-2 py-1.5"
-                        >
-                          <span className="text-[11px] text-emerald-100/60">
-                            第 {round.round} 轮
-                          </span>
-                          <div className="flex items-center gap-1">
-                            <span className="font-mono text-xs text-emerald-50">
-                              {round.dice.join(' ')}
-                            </span>
-                            <span className="text-[11px] text-emerald-100/60">
-                              {round.meta.name}
-                            </span>
-                          </div>
-                        </div>
-                      ))
-                  )}
-                </div>
-              </GameHud>
-            ))}
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-black/20 px-4 py-2.5 text-center text-xs text-emerald-100/70">
-            {leadingPlayer == null ? (
-              <span>还没有分出高下，多摇几轮试试～</span>
-            ) : leadingPlayer === '平局' ? (
-              <span>双方总分目前打平。</span>
-            ) : (
-              <span>
-                目前整体更旺的是：
-                <span className="font-semibold text-emerald-50">{leadingPlayer}</span>
-              </span>
-            )}
-          </div>
+          <p role="status" className="min-h-5 text-sm text-emerald-50">{message}</p>
+          <Button type="button" size="lg" onClick={handleRoll} disabled={rolling}
+            className="min-w-44 font-semibold shadow-sm">
+            {rolling ? '摇骰子中…' : `轮到 ${currentPlayerState.name} 摇骰子`}
+          </Button>
         </div>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          { key: 'A' as const, state: playerA },
+          { key: 'B' as const, state: playerB },
+        ].map(({ key, state }) => (
+          <GameHud key={key} className={cn('min-w-0 p-4', currentPlayer === key && 'border-primary/60')}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold">{state.name}</h3>
+                <span className="text-xs text-muted-foreground">累计总分</span>
+              </div>
+              <strong className="text-2xl font-bold tabular-nums">{state.score}</strong>
+            </div>
+            <div className="mt-3 max-h-48 space-y-1 overflow-y-auto border-t border-border pt-2 text-xs">
+              {state.rounds.length === 0 ? (
+                <p className="py-1 text-muted-foreground">暂无摇骰记录</p>
+              ) : (
+                state.rounds.slice().reverse().map(round => (
+                  <div key={round.round} className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg bg-muted px-2 py-1.5">
+                    <span className="text-muted-foreground">第 {round.round} 轮</span>
+                    <span className="font-mono text-foreground">{round.dice.join(' ')}</span>
+                    <span className="font-medium">{round.meta.name}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </GameHud>
+        ))}
       </div>
+
+      {leadingPlayer !== null && (
+        <p className="rounded-xl border border-border bg-card px-4 py-2 text-center text-sm">
+          {leadingPlayer === '平局' ? '双方总分目前打平。' : `${leadingPlayer} 暂时领先。`}
+        </p>
+      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import useAuthStore from '@/stores/authStore'
 
 export function SsoCallback({ ticket, returnTo }: { ticket: string; returnTo: string }) {
@@ -23,18 +24,18 @@ export function SsoCallback({ ticket, returnTo }: { ticket: string; returnTo: st
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
-      <div className="border-border bg-card w-full max-w-md rounded-xl border p-6 text-center shadow-lg">
+      <div className="border-border bg-card w-full max-w-md rounded-2xl border p-7 text-center shadow-sm">
         {error ? (
           <>
             <h1 className="text-xl font-semibold">无法完成登录</h1>
             <p className="text-muted-foreground mt-2 text-sm">{error}</p>
-            <button
+            <Button
               type="button"
-              className="bg-primary text-primary-foreground mt-5 rounded-md px-4 py-2"
+              className="mt-5 min-h-11"
               onClick={() => useAuthStore.getState().beginLogin()}
             >
               重新登录
-            </button>
+            </Button>
           </>
         ) : (
           <>

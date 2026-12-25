@@ -24,13 +24,13 @@ export function GameRulesDialog({ title, rules, className = '' }: GameRulesDialo
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
-          className={`text-primary hover:text-primary/80 p-0 hover:bg-transparent ${className}`}
+          className={`shrink-0 p-0 ${className}`}
           title="游戏规则"
           aria-label="游戏规则"
         >
-          <HelpCircle className="h-5 w-5" />
+          <HelpCircle className="h-5 w-5" aria-hidden="true" />
         </Button>
       </DialogTrigger>
       <DialogContent

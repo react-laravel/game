@@ -1,6 +1,7 @@
 'use client'
 
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Trophy, TrendingUp } from 'lucide-react'
 import { useGameStore } from '../stores/game-store'
@@ -9,7 +10,7 @@ import { GameHud } from '@/components/game'
 
 export const GameStats = () => {
   const { t } = useTranslation()
-  const { scores, gameMode } = useGameStore()
+  const { scores, gameMode, resetScores, isAiThinking } = useGameStore()
 
   const totalGames = scores.X + scores.O + scores.draws
   const winRate = totalGames > 0 ? ((scores.X / totalGames) * 100).toFixed(1) : '0'
@@ -18,21 +19,21 @@ export const GameStats = () => {
     <GameHud>
       <CardHeader className="p-0 pb-4">
         <CardTitle className="flex items-center gap-2 text-lg">
-          <Trophy className="h-5 w-5 text-yellow-500" />
+          <Trophy className="h-5 w-5 text-primary" />
           {t('game.tictactoe.stats.title')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         {/* 基础统计 */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 divide-x divide-border rounded-xl bg-muted py-3">
           <div className="text-center">
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{totalGames}</div>
+            <div className="text-2xl font-bold tabular-nums">{totalGames}</div>
             <div className="text-muted-foreground text-sm">
               {t('game.tictactoe.stats.total_games')}
             </div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-green-600 dark:text-green-400">{winRate}%</div>
+            <div className="text-2xl font-bold tabular-nums">{winRate}%</div>
             <div className="text-muted-foreground text-sm">
               {t('game.tictactoe.stats.win_rate_x')}
             </div>
@@ -45,7 +46,7 @@ export const GameStats = () => {
             <span className="text-muted-foreground text-sm">
               {t('game.tictactoe.stats.player_x_wins')}
             </span>
-            <Badge variant="outline" className="text-blue-600 dark:text-blue-400">
+            <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400">
               {scores.X}
             </Badge>
           </div>
@@ -53,7 +54,7 @@ export const GameStats = () => {
             <span className="text-muted-foreground text-sm">
               {gameMode === 'ai' ? 'AI' : '玩家'} O {t('game.tictactoe.stats.player_o_wins')}
             </span>
-            <Badge variant="outline" className="text-red-600 dark:text-red-400">
+            <Badge variant="outline" className="text-rose-700 dark:text-rose-400">
               {scores.O}
             </Badge>
           </div>
@@ -61,11 +62,21 @@ export const GameStats = () => {
             <span className="text-muted-foreground text-sm">
               {t('game.tictactoe.stats.draws')}
             </span>
-            <Badge variant="outline" className="text-yellow-600 dark:text-yellow-400">
+            <Badge variant="outline" className="text-muted-foreground">
               {scores.draws}
             </Badge>
           </div>
         </div>
+
+        <Button
+          onClick={resetScores}
+          variant="outline"
+          size="sm"
+          className="w-full"
+          disabled={isAiThinking}
+        >
+          重置分数
+        </Button>
 
         {/* 成就提示 */}
         {totalGames >= 10 && (

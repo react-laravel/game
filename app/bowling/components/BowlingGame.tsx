@@ -89,19 +89,6 @@ export function BowlingGame() {
 
   return (
     <div className="relative flex h-dvh min-h-0 flex-col overflow-hidden bg-zinc-950 text-white">
-      <div className="absolute top-3 right-3 z-40 sm:top-4 sm:right-4">
-        <GameRulesDialog
-          title="保龄球规则"
-          rules={[
-            '一共十局，每局最多两球；第十局全中或补中可加投',
-            '按住投球键蓄力，松手出球',
-            '手机可倾斜瞄准；桌面用拖动、A / D 或方向键瞄准，空格蓄力',
-            '全中（Strike）得 10 分加后面两球，补中（Spare）加下一球',
-            '打完十局后可再来一局',
-          ]}
-        />
-      </div>
-
       {showPermissionDialog && (
         <GyroPermissionDialog
           onEnable={() => {
@@ -112,12 +99,24 @@ export function BowlingGame() {
         />
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3">
+      <div className="pointer-events-none absolute inset-x-0 top-[max(.5rem,env(safe-area-inset-top))] z-20 flex justify-center px-2 sm:px-4">
         <BowlingScorecard
           frames={scorecard}
           currentFrame={currentFrame}
           totalScore={totalScore}
           gameFinished={gameFinished}
+          actions={(
+            <GameRulesDialog
+              title="保龄球规则"
+              rules={[
+                '一共十局，每局最多两球；第十局全中或补中可加投',
+                '按住投球键蓄力，松手出球',
+                '手机可倾斜瞄准；桌面用拖动、A / D 或方向键瞄准，空格蓄力',
+                '全中（Strike）得 10 分加后面两球，补中（Spare）加下一球',
+                '打完十局后可再来一局',
+              ]}
+            />
+          )}
         />
       </div>
 

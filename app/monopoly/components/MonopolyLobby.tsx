@@ -1,11 +1,10 @@
 'use client'
 
-import { Loader2, Plus, UserPlus } from 'lucide-react'
+import { DoorOpen, Loader2, Plus, UserPlus, Users } from 'lucide-react'
 import { GameStage } from '@/components/game'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/helpers'
 import type { MonopolyRoomSummary } from '../types'
 
 interface MonopolyLobbyProps {
@@ -28,73 +27,75 @@ export function MonopolyLobby({
   onOpenRoom,
 }: MonopolyLobbyProps) {
   return (
-    <GameStage
-      title="地产棋局"
-      contentClassName="overflow-y-auto"
-    >
-      <div className="mx-auto w-full max-w-5xl space-y-6 pb-4">
-        <p className="text-muted-foreground text-sm">
-          创建房间，加入玩家或电脑，开始实时对局。
-        </p>
-
+    <GameStage gameId="monopoly" title="地产棋局" contentClassName="overflow-y-auto">
+      <div className="mx-auto w-full max-w-5xl space-y-6 py-4">
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300">
+          <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        <Card
-          className={cn(
-            'rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur-md'
-          )}
-        >
+        <Card>
           <CardHeader>
             <CardTitle>创建房间</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row">
-            <Input
-              value={roomName}
-              onChange={event => onRoomNameChange(event.target.value)}
-              maxLength={40}
-              className="rounded-xl"
-            />
-            <Button onClick={onCreateRoom} disabled={loading} className="sm:w-36">
-              {loading ? <Loader2 className="animate-spin" /> : <Plus />} 创建
-            </Button>
+          <CardContent>
+            <form
+              className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end"
+              onSubmit={event => {
+                event.preventDefault()
+                if (!loading) onCreateRoom()
+              }}
+            >
+              <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm text-muted-foreground">
+                房间名称
+                <Input
+                  value={roomName}
+                  onChange={event => onRoomNameChange(event.target.value)}
+                  maxLength={40}
+                />
+              </label>
+              <Button type="submit" disabled={loading} className="sm:w-36">
+                {loading ? <Loader2 className="animate-spin" /> : <Plus />} 创建
+              </Button>
+            </form>
           </CardContent>
         </Card>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {rooms.map(room => (
-            <Card
-              key={room.id}
-              className="rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur-md"
-            >
-              <CardContent className="space-y-3 pt-6">
-                <div>
-                  <div className="font-medium">{room.name}</div>
-                  <div className="text-muted-foreground text-sm">
-                    {room.players_count}/{room.max_players}
+        <section aria-labelledby="room-list-title">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 id="room-list-title" className="text-lg font-bold">房间列表</h2>
+            <span className="text-sm tabular-nums text-muted-foreground">{rooms.length} 个房间</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rooms.map(room => (
+              <Card key={room.id} className="justify-between">
+                <CardContent className="space-y-4">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold" title={room.name}>{room.name}</h3>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
+                      <Users className="size-4" aria-hidden="true" />
+                      {room.players_count}/{room.max_players} 人
+                    </p>
                   </div>
-                </div>
-                <Button
-                  className="w-full"
-                  variant={room.is_member ? 'outline' : 'default'}
-                  onClick={() => onOpenRoom(room)}
-                >
-                  <UserPlus /> {room.is_member ? '回到房间' : '加入'}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-          {rooms.length === 0 && (
-            <Card className="rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur-md sm:col-span-2 lg:col-span-3">
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                  <Button
+                    className="w-full"
+                    variant={room.is_member ? 'default' : 'outline'}
+                    onClick={() => onOpenRoom(room)}
+                  >
+                    <UserPlus /> {room.is_member ? '回到房间' : '加入'}
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+            {rooms.length === 0 && (
+              <div className="col-span-full grid justify-items-center gap-3 rounded-2xl border border-dashed bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
+                <DoorOpen className="size-6" aria-hidden="true" />
                 暂无房间，创建一个新对局即可开始。
-              </CardContent>
-            </Card>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </GameStage>
   )

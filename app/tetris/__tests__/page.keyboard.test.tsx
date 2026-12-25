@@ -27,7 +27,7 @@ describe('Tetris gameplay keyboard focus', () => {
   it('accepts P and movement after clicking Pause, leaving Space for button activation', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<TetrisGame />)
-    await user.click(screen.getByRole('button', { name: 'PAUSE' }))
+    await user.click(screen.getByRole('button', { name: '暂停' }))
     expect(readGame().mode).toBe('paused')
     await user.keyboard('p')
     expect(readGame().mode).toBe('playing')

@@ -31,13 +31,16 @@ export function AutoPlayControls({
   )
 
   return (
-    <GameHud className="mb-6 space-y-3">
+    <GameHud className="space-y-3">
+      <h2 className="text-sm font-semibold">自动运行</h2>
       <div className="text-center">
         <div className="flex items-center justify-center space-x-2">
           <Button
             variant={randomRunning ? 'default' : 'outline'}
             size="icon"
             onClick={onToggleRandom}
+            title="随机自动运行"
+            aria-pressed={randomRunning}
             disabled={gameOver || directionalRunning}
             className="h-10 w-10 text-lg"
             aria-label={randomRunning ? '停止随机自动运行' : '开始随机自动运行'}
@@ -48,8 +51,10 @@ export function AutoPlayControls({
             variant={directionalRunning && clockwise ? 'default' : 'outline'}
             size="icon"
             onClick={onToggleClockwise}
+            title="顺时针自动运行"
             disabled={gameOver || randomRunning}
             className="h-10 w-10 text-lg"
+            aria-pressed={directionalRunning && clockwise}
             aria-label={directionalRunning && clockwise ? '停止顺时针运行' : '开始顺时针运行'}
           >
             ↻
@@ -58,8 +63,10 @@ export function AutoPlayControls({
             variant={directionalRunning && !clockwise ? 'default' : 'outline'}
             size="icon"
             onClick={onToggleCounterClockwise}
+            title="逆时针自动运行"
             disabled={gameOver || randomRunning}
             className="h-10 w-10 text-lg"
+            aria-pressed={directionalRunning && !clockwise}
             aria-label={directionalRunning && !clockwise ? '停止逆时针运行' : '开始逆时针运行'}
           >
             ↺
@@ -79,7 +86,7 @@ export function AutoPlayControls({
                 onSpeedChange(SPEED_OPTIONS[index]?.value ?? speed)
               }}
               disabled={gameOver}
-              className="w-full"
+              className="w-full accent-primary"
               aria-label="自动运行速度"
             />
             <div className="text-muted-foreground mt-2 grid grid-cols-4 text-xs">

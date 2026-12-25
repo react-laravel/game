@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import { GameResultOverlay, GameStage } from '@/components/game'
 import { getDynamicDifficulties } from './config'
 import { MinesweeperBoard } from './components/MinesweeperBoard'
@@ -356,8 +357,8 @@ export default function MinesweeperGame() {
   }, [board, config.cols, config.rows, difficulty, gameStarted, gameState, mineCount, timer])
 
   return (
-    <GameStage title="扫雷" rules={MINESWEEPER_RULES} fill>
-      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col items-center">
+    <GameStage gameId="minesweeper" title="扫雷" rules={MINESWEEPER_RULES}>
+      <div className="mx-auto my-auto flex w-full max-w-5xl flex-col items-center gap-4">
         <MinesweeperHeader
           difficulty={difficulty}
           timer={timer}
@@ -370,7 +371,7 @@ export default function MinesweeperGame() {
           onReset={() => resetGame()}
         />
 
-        <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center space-y-6 py-6">
+        <div className="relative flex w-full flex-col items-center gap-4">
           <MinesweeperBoard
             board={board}
             config={config}
@@ -386,17 +387,16 @@ export default function MinesweeperGame() {
           />
           <GameResultOverlay
             open={gameState === 'won' || gameState === 'lost'}
-            eyebrow={gameState === 'won' ? 'Clear' : 'Boom'}
             title={gameState === 'won' ? '扫雷成功' : '踩到地雷'}
           >
-            <p className="mt-3 text-sm text-white/55">用时 {timer}s</p>
-            <button
+            <p className="mt-3 text-sm text-muted-foreground">用时 {timer}s</p>
+            <Button
               type="button"
-              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-md bg-amber-400 px-4 font-bold text-zinc-950 hover:bg-amber-300"
+              className="mt-6 w-full"
               onClick={() => resetGame()}
             >
               重新开始
-            </button>
+            </Button>
           </GameResultOverlay>
         </div>
       </div>

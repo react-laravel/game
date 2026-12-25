@@ -9,28 +9,19 @@ interface GameInfoProps {
 
 export const GameInfo = memo<GameInfoProps>(({ score, lines, level, bestScore }) => {
   return (
-    <div className="rounded bg-slate-950/90 p-3 shadow-sm">
-      <div className="space-y-2 font-mono text-xs">
-        <div className="flex justify-between">
-          <span className="text-slate-300 dark:text-amber-300">SCORE</span>
-          <span className="font-bold text-white dark:text-amber-200">{score.toLocaleString()}</span>
+    <dl className="grid gap-2 rounded-xl bg-muted p-2.5 text-sm sm:p-3">
+      {[
+        ['分数', score.toLocaleString()],
+        ['消行', lines],
+        ['等级', level],
+        ['最高分', bestScore.toLocaleString()],
+      ].map(([label, value]) => (
+        <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-1">
+          <dt className="text-xs text-muted-foreground">{label}</dt>
+          <dd className="font-bold tabular-nums">{value}</dd>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-300 dark:text-emerald-300">LINES</span>
-          <span className="font-bold text-white dark:text-emerald-200">{lines}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-300 dark:text-violet-300">LEVEL</span>
-          <span className="font-bold text-white dark:text-violet-200">{level}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-300 dark:text-rose-300">HIGH</span>
-          <span className="font-bold text-white dark:text-rose-200">
-            {bestScore.toLocaleString()}
-          </span>
-        </div>
-      </div>
-    </div>
+      ))}
+    </dl>
   )
 })
 

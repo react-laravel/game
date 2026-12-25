@@ -19,8 +19,8 @@ const readBoard = (size: number): number[] => {
     const style = (element as HTMLElement).style
     if (!style.backgroundImage) return 0
     const [left, top] = style.backgroundPosition.split(' ').map(parseFloat)
-    const column = Math.round(-left / (320 / size))
-    const row = Math.round(-top / (320 / size))
+    const column = Math.round(left * (size - 1) / 100)
+    const row = Math.round(top * (size - 1) / 100)
     return row * size + column + 1
   })
 }

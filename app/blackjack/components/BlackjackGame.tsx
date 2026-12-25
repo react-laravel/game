@@ -2,10 +2,11 @@
 
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { GameHeader } from '@/components/layout/GameHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { GameRulesDialog } from '@/components/ui/game-rules-dialog'
-import { Crown, Spade, Volume2, VolumeX } from 'lucide-react'
+import { Coins, Crown, Spade, Volume2, VolumeX } from 'lucide-react'
 import useAuthStore from '@/stores/authStore'
 import { DECK_COUNT, GAME_RULES } from '../constants'
 import { getHumanSeat } from '../store'
@@ -114,141 +115,120 @@ export default function BlackjackGame() {
     }
   }, [])
 
+  const tableActions = (
+    <div className="flex flex-wrap items-center justify-end gap-1">
+      {!isSetup && (
+        <Badge variant="secondary" className="h-5 gap-1 px-1.5 text-[10px] tabular-nums" title="我的账号筹码">
+          <Coins className="size-3 text-primary" aria-hidden="true" /> {displayChips.toLocaleString()}
+        </Badge>
+      )}
+      <AutoPlayPanel compact />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className={isSetup ? 'h-9 w-9' : 'h-8 w-8'}
+        onClick={() => {
+          playSound('click')
+          toggleMuted()
+        }}
+        title={muted ? '开启音效' : '静音'}
+      >
+        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      </Button>
+      <GameRulesDialog title="21 点游戏规则" rules={[...GAME_RULES]} />
+    </div>
+  )
+
   return (
     <div className="blackjack-game relative flex h-dvh flex-col overflow-hidden bg-background">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,color-mix(in_oklab,var(--primary)_12%,transparent),transparent_46%)]"
-      />
-
-      <header className="blackjack-desktop-scale relative z-20 flex shrink-0 items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-4">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Spade className="h-4 w-4 shrink-0" />
-          <h1 className="text-sm font-bold">21 点</h1>
-          {isSetup ? (
-            <span className="text-muted-foreground hidden text-xs sm:inline">
-              余额{' '}
-              <span
-                className={cn(
-                  'font-semibold tabular-nums',
-                  accountChips < 5 ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'
-                )}
+      {isSetup ? (
+        <GameHeader gameId="blackjack" actions={tableActions} />
+      ) : (
+        <header className="blackjack-desktop-scale relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-2 sm:px-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <Spade className="h-4 w-4 shrink-0 text-primary" />
+            <h1 className="text-sm font-bold">21 点</h1>
+            <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+              {config.role === 'dealer' ? (
+                <span className="flex items-center gap-0.5">
+                  <Crown className="h-3 w-3 text-amber-500" />
+                  庄
+                </span>
+              ) : (
+                '闲'
+              )}
+            </Badge>
+            {shoe.length > 0 && (
+              <Badge
+                variant="outline"
+                className="text-muted-foreground h-5 gap-1 px-1.5 text-[10px] tabular-nums"
+                title={`牌靴剩余 ${shoe.length}/${shoeFull}`}
               >
-                {accountChips.toLocaleString()}
-              </span>
-              {' · '}
-              {config.role === 'dealer' ? '坐庄 · 软17停' : '坐庄 / 闲家 · 托管'}
-            </span>
-          ) : (
-            <>
-              <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
-                {config.role === 'dealer' ? (
-                  <span className="flex items-center gap-0.5">
-                    <Crown className="h-3 w-3 text-amber-500" />
-                    庄
-                  </span>
-                ) : (
-                  '闲'
-                )}
+                <span className="bg-muted inline-block h-1.5 w-8 overflow-hidden rounded-full">
+                  <span
+                    className="bg-primary block h-full rounded-full transition-all"
+                    style={{ width: `${shoePct}%` }}
+                  />
+                </span>
+                {shoePct}%
               </Badge>
-              {shoe.length > 0 && (
-                <Badge
-                  variant="outline"
-                  className="text-muted-foreground h-5 gap-1 px-1.5 text-[10px] tabular-nums"
-                  title={`牌靴剩余 ${shoe.length}/${shoeFull}`}
-                >
-                  <span className="bg-muted inline-block h-1.5 w-8 overflow-hidden rounded-full">
-                    <span
-                      className="bg-primary block h-full rounded-full transition-all"
-                      style={{ width: `${shoePct}%` }}
-                    />
-                  </span>
-                  {shoePct}%
-                </Badge>
-              )}
-              {config.role === 'dealer' && bankSessionProfit !== 0 && (
-                <Badge
-                  className={cn(
-                    'h-5 px-1.5 text-[10px] tabular-nums',
-                    bankSessionProfit > 0
-                      ? 'bg-emerald-600/90 text-white hover:bg-emerald-600/90'
-                      : 'bg-red-600/90 text-white hover:bg-red-600/90'
-                  )}
-                  title="本牌桌庄家累计盈亏"
-                >
-                  累计 {bankSessionProfit > 0 ? '+' : ''}
-                  {bankSessionProfit}
-                </Badge>
-              )}
-              <Badge variant="outline" className="text-muted-foreground h-5 px-1.5 text-[10px]">
-                {phaseLabel(phase)}
-              </Badge>
-              {config.role === 'player' && autoPlay.enabled && (
-                <Badge className="h-5 bg-violet-600 px-1.5 text-[10px] text-white hover:bg-violet-600">
-                  托管 硬≥{autoPlay.hardStandAt}
-                </Badge>
-              )}
-              {autoPlay.autoNextRound && (
-                <Badge
-                  variant="secondary"
-                  className="h-5 px-1.5 text-[10px]"
-                  title="结算后自动开下一局"
-                >
-                  自动下局
-                </Badge>
-              )}
-              {(sessionStats.wins > 0 ||
-                sessionStats.losses > 0 ||
-                sessionStats.pushes > 0) && (
-                <Badge
-                  variant="outline"
-                  className="text-muted-foreground h-5 max-w-[9rem] truncate px-1.5 text-[10px] tabular-nums"
-                  title={
-                    config.role === 'dealer'
-                      ? `庄家局数 胜 ${sessionStats.wins} · 负 ${sessionStats.losses} · 平 ${sessionStats.pushes}`
-                      : `胜 ${sessionStats.wins} · 负 ${sessionStats.losses} · 平 ${sessionStats.pushes} · BJ ${sessionStats.blackjacks}`
-                  }
-                >
-                  {sessionStats.wins}W/{sessionStats.losses}L/{sessionStats.pushes}P
-                </Badge>
-              )}
-            </>
-          )}
-        </div>
-        <div className="flex items-center gap-0.5">
-          <Badge
-            variant="secondary"
-            className={cn(
-              'h-8 gap-1 px-2.5 text-sm tabular-nums',
-              !isSetup && 'h-5 px-1.5 text-[10px]'
             )}
-            title="我的账号筹码"
-          >
-            💰 {displayChips.toLocaleString()}
-          </Badge>
-          <AutoPlayPanel compact={!isSetup} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={isSetup ? 'h-9 w-9' : 'h-8 w-8'}
-            onClick={() => {
-              playSound('click')
-              toggleMuted()
-            }}
-            title={muted ? '开启音效' : '静音'}
-          >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </Button>
-          <GameRulesDialog title="21 点游戏规则" rules={[...GAME_RULES]} />
-        </div>
-      </header>
+            {config.role === 'dealer' && bankSessionProfit !== 0 && (
+              <Badge
+                className={cn(
+                  'h-5 px-1.5 text-[10px] tabular-nums',
+                  bankSessionProfit > 0
+                    ? 'bg-emerald-600/90 text-white hover:bg-emerald-600/90'
+                    : 'bg-red-600/90 text-white hover:bg-red-600/90'
+                )}
+                title="本牌桌庄家累计盈亏"
+              >
+                累计 {bankSessionProfit > 0 ? '+' : ''}
+                {bankSessionProfit}
+              </Badge>
+            )}
+            <Badge variant="outline" className="text-muted-foreground h-5 px-1.5 text-[10px]">
+              {phaseLabel(phase)}
+            </Badge>
+            {config.role === 'player' && autoPlay.enabled && (
+              <Badge className="h-5 bg-violet-600 px-1.5 text-[10px] text-white hover:bg-violet-600">
+                托管 硬≥{autoPlay.hardStandAt}
+              </Badge>
+            )}
+            {autoPlay.autoNextRound && (
+              <Badge
+                variant="secondary"
+                className="h-5 px-1.5 text-[10px]"
+                title="结算后自动开下一局"
+              >
+                自动下局
+              </Badge>
+            )}
+            {(sessionStats.wins > 0 ||
+              sessionStats.losses > 0 ||
+              sessionStats.pushes > 0) && (
+              <Badge
+                variant="outline"
+                className="text-muted-foreground h-5 max-w-[9rem] truncate px-1.5 text-[10px] tabular-nums"
+                title={
+                  config.role === 'dealer'
+                    ? `庄家局数 胜 ${sessionStats.wins} · 负 ${sessionStats.losses} · 平 ${sessionStats.pushes}`
+                    : `胜 ${sessionStats.wins} · 负 ${sessionStats.losses} · 平 ${sessionStats.pushes} · BJ ${sessionStats.blackjacks}`
+                }
+              >
+                {sessionStats.wins}W/{sessionStats.losses}L/{sessionStats.pushes}P
+              </Badge>
+            )}
+          </div>
+          {tableActions}
+        </header>
+      )}
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
         {isSetup ? (
-          <div className={FELT_SHELL_CLASS}>
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(255,255,255,0.12),transparent_55%)]" />
-            <div className="relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+          <div className="min-h-0 flex-1 overflow-y-auto py-4">
+            <div className="mx-auto w-full max-w-3xl sm:px-2">
               <SetupScreen />
             </div>
           </div>
@@ -301,7 +281,7 @@ export default function BlackjackGame() {
                   </div>
                   <div className="blackjack-dealer-cards flex min-h-16 items-end justify-center">
                     {dealer.cards.length === 0 ? (
-                      <span className="text-xs text-emerald-100/40">等待发牌</span>
+                      <span className="text-xs text-emerald-100/80">等待发牌</span>
                     ) : (
                       <CardFan
                         cards={dealer.cards}

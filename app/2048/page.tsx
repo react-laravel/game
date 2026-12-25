@@ -225,46 +225,48 @@ export default function Game2048() {
 
   return (
     <GameStage
+      gameId="2048"
       title="2048"
       rules={GAME_2048_RULES}
-      fill
       onContextMenu={e => e.preventDefault()}
-      contentClassName="overflow-y-auto"
     >
-      <div className="mx-auto flex w-full max-w-md flex-col">
-        <Game2048Header
-          score={score}
-          bestScore={bestScore}
-          canUndo={history.length > 0}
-          gameOver={gameOver}
-          showGyroscope={isMobile && isGyroscopeSupported}
-          gyroscopeEnabled={isGyroscopeEnabled}
-          onUndo={undoMove}
-          onReset={resetGame}
-          onToggleGyroscope={() => void toggleGyroscope()}
-        />
+      <div className="mx-auto my-auto grid w-full max-w-md gap-4 md:max-w-[48rem] md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:items-start md:gap-5">
+        <div className="grid min-w-0 gap-3">
+          <Game2048Header
+            score={score}
+            bestScore={bestScore}
+            canUndo={history.length > 0}
+            gameOver={gameOver}
+            showGyroscope={isMobile && isGyroscopeSupported}
+            gyroscopeEnabled={isGyroscopeEnabled}
+            onUndo={undoMove}
+            onReset={resetGame}
+            onToggleGyroscope={() => void toggleGyroscope()}
+          />
 
-        <GameBoard board={board} />
-        <GameStatus gameWon={gameWon} gameOver={gameOver} score={score} />
+          <GameBoard board={board} />
+          <GameStatus gameWon={gameWon} gameOver={gameOver} score={score} />
+        </div>
+        <div className="grid min-w-0 gap-3">
+          <DirectionControls
+            onMove={handleMove}
+            onRandomMove={randomMoveOnce}
+            disabled={gameOver || isAutoPlayRunning}
+            showRandomDirection={showRandomDirection}
+          />
 
-        <DirectionControls
-          onMove={handleMove}
-          onRandomMove={randomMoveOnce}
-          disabled={gameOver || isAutoPlayRunning}
-          showRandomDirection={showRandomDirection}
-        />
-
-        <AutoPlayControls
-          speed={speed}
-          gameOver={gameOver}
-          randomRunning={isAutoRunning}
-          directionalRunning={isDirectionalRunning}
-          clockwise={isClockwise}
-          onSpeedChange={changeSpeed}
-          onToggleRandom={toggleRandom}
-          onToggleClockwise={toggleClockwise}
-          onToggleCounterClockwise={toggleCounterClockwise}
-        />
+          <AutoPlayControls
+            speed={speed}
+            gameOver={gameOver}
+            randomRunning={isAutoRunning}
+            directionalRunning={isDirectionalRunning}
+            clockwise={isClockwise}
+            onSpeedChange={changeSpeed}
+            onToggleRandom={toggleRandom}
+            onToggleClockwise={toggleClockwise}
+            onToggleCounterClockwise={toggleCounterClockwise}
+          />
+        </div>
       </div>
     </GameStage>
   )

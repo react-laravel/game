@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { GameHeader } from '@/components/layout/GameHeader'
 import { GameRulesDialog } from '@/components/ui/game-rules-dialog'
 import { cn } from '@/lib/helpers'
 import { ShootingHistory } from './components/ShootingHistory'
@@ -20,7 +21,7 @@ import { DEFAULT_OUTDOOR_TIME_OF_DAY, normalizeOutdoorTimeOfDay } from './utils/
 const ShootingGame = dynamic(() => import('./components/ShootingGame'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center bg-slate-950 text-cyan-100">
+    <div className="flex h-full items-center justify-center bg-background text-muted-foreground">
       正在装载射击场…
     </div>
   ),
@@ -184,37 +185,41 @@ export default function ShootingRangePage() {
     setIsStarted(false)
   }, [])
 
+  const rulesAction = (
+    <GameRulesDialog
+      title="战术射击场规则"
+      rules={[
+        '点击训练卡片可一键开始专项训练',
+        '移动鼠标控制准星，点击左键射击',
+        '不同训练模式有不同目标行为与评分标准',
+        '训练结束后会显示评级并自动保存到本地',
+        '按 ESC 可释放鼠标并暂停操作',
+      ]}
+    />
+  )
+
   return (
     <main
       className={cn(
         'relative flex flex-col items-center overflow-hidden',
-        isStarted ? 'h-dvh bg-[#202b29] p-0' : 'min-h-dvh bg-[#eef0e8] dark:bg-[#1c2823]'
+        isStarted ? 'h-dvh bg-[#202b29] p-0' : 'min-h-dvh bg-background text-foreground'
       )}
     >
-      {!isStarted && <div className="absolute right-3 top-[72px] z-40 sm:right-4 sm:top-[92px]">
-        <GameRulesDialog
-          title="战术射击场规则"
-          rules={[
-            '点击训练卡片可一键开始专项训练',
-            '移动鼠标控制准星，点击左键射击',
-            '不同训练模式有不同目标行为与评分标准',
-            '训练结束后会显示评级并自动保存到本地',
-            '按 ESC 可释放鼠标并暂停操作',
-          ]}
-        />
-      </div>}
-
       {!isStarted ? (
         showHistory ? (
-          <ShootingHistory
-            highlightLatestSession={highlightLatestSession}
-            onClose={() => {
-              setShowHistory(false)
-              setHighlightLatestSession(false)
-            }}
-          />
+          <>
+            <GameHeader gameId="shooting-range" className="w-full" actions={rulesAction} />
+            <ShootingHistory
+              highlightLatestSession={highlightLatestSession}
+              onClose={() => {
+                setShowHistory(false)
+                setHighlightLatestSession(false)
+              }}
+            />
+          </>
         ) : (
           <ShootingSetup
+            rulesAction={rulesAction}
             difficulty={difficulty}
             mapId={mapId}
             modeId={modeId}
@@ -247,7 +252,7 @@ export default function ShootingRangePage() {
         <div className="relative h-full min-h-0 w-full flex-1">
           <Suspense
             fallback={
-              <div className="flex h-full items-center justify-center bg-slate-950 text-cyan-100">
+              <div className="flex h-full items-center justify-center bg-background text-muted-foreground">
                 加载游戏中…
               </div>
             }

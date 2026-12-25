@@ -3,6 +3,7 @@
 import { useEffect, useCallback, useRef } from 'react'
 import { Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { GameHud, GameResultOverlay, GameStat } from '@/components/game'
 import { Slider } from '@/components/ui/slider'
 import { getMazeDimensions, MAX_MAZE_SIZE, MIN_MAZE_SIZE } from '../constants'
 import { getMazeRenderLayout } from '../generateMaze'
@@ -206,11 +207,11 @@ export default function MazeGame() {
 
   return (
     <div className="relative w-full">
-      <div className="print:hidden">
-        <div className="border-border/60 bg-card mb-4 space-y-4 rounded-lg border p-4">
-          <div className="space-y-2">
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(15rem,0.65fr)_minmax(0,1.35fr)] print:hidden">
+        <GameHud className="space-y-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">迷宫难度</span>
+              <h2 className="font-semibold">迷宫难度</h2>
               <span className="rounded border px-2 py-1 font-mono text-xs">
                 {dimensions.cols}×{dimensions.rows}
               </span>
@@ -245,7 +246,7 @@ export default function MazeGame() {
               step={1}
               aria-label="迷宫大小"
               data-testid="maze-size-slider"
-              className="w-full"
+              className="h-4 w-full"
             />
             <div className="text-muted-foreground flex justify-between text-xs">
               <span>
@@ -260,19 +261,12 @@ export default function MazeGame() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-6">
-              <div className="text-sm">
-                <span className="text-muted-foreground">移动次数:</span>
-                <span className="text-foreground ml-2 font-semibold">{moves}</span>
-              </div>
-              <div className="text-sm">
-                <span className="text-muted-foreground">用时:</span>
-                <span className="text-foreground ml-2 font-semibold">{gameTime}秒</span>
-              </div>
+          <div className="space-y-3 border-t border-border pt-3">
+            <div className="grid grid-cols-2 divide-x divide-border rounded-xl bg-muted py-2.5">
+              <GameStat label="移动次数" value={moves} />
+              <GameStat label="用时" value={`${gameTime} 秒`} />
             </div>
-
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -288,32 +282,21 @@ export default function MazeGame() {
               </Button>
             </div>
           </div>
-        </div>
+        </GameHud>
 
-        <MazeCanvas ref={canvasRef} />
+        <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
+          <MazeCanvas ref={canvasRef} />
+        </div>
       </div>
 
       <MazePrintSheet maze={maze} />
 
       {gameCompleted && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 print:hidden">
-          <div className="border-border/60 bg-card text-foreground rounded-lg border p-8 text-center shadow-xl">
-            <h3 className="mb-4 text-3xl font-bold text-emerald-500">🎉 恭喜通关！</h3>
-            <div className="text-muted-foreground mb-6 space-y-2">
-              <p>
-                移动次数: <span className="font-bold text-blue-500">{moves}</span>
-              </p>
-              <p>
-                用时: <span className="font-bold text-emerald-500">{gameTime}秒</span>
-              </p>
-            </div>
-            <button
-              onClick={resetGame}
-              className="rounded-lg bg-blue-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-600"
-            >
-              再来一局
-            </button>
-          </div>
+        <div className="fixed inset-0 z-40 print:hidden">
+          <GameResultOverlay open eyebrow="完成" title="恭喜通关！">
+            <p className="mt-3 text-sm text-muted-foreground">移动 {moves} 次，用时 {gameTime} 秒</p>
+            <Button onClick={resetGame} className="mt-5 w-full">再来一局</Button>
+          </GameResultOverlay>
         </div>
       )}
     </div>

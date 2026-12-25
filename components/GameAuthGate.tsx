@@ -1,5 +1,7 @@
 'use client'
 
+import { Gamepad2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { usePathname } from 'next/navigation'
 import useAuthStore from '@/stores/authStore'
 
@@ -29,20 +31,21 @@ export function GameAuthGate({ children }: { children: React.ReactNode }) {
   if (!isAuthenticated) {
     return (
       <main className="flex min-h-dvh items-center justify-center p-6">
-        <div className="border-border bg-card w-full max-w-md rounded-xl border p-6 text-center shadow-lg">
+        <div className="border-border bg-card w-full max-w-md rounded-2xl border p-7 text-center shadow-sm">
+          <Gamepad2 aria-hidden="true" className="mx-auto mb-4 size-12 rounded-xl bg-primary p-2.5 text-primary-foreground" />
           <h1 className="text-xl font-semibold">DogeOW 游戏中心</h1>
           <p className="text-muted-foreground mt-2 text-sm">
-            {sessionError ?? '使用 DogeOW 账号统一登录；登录完成后会自动返回当前游戏。'}
+            {sessionError ?? '使用 DogeOW 账号登录后，会自动返回当前游戏。'}
           </p>
-          <button
+          <Button
             type="button"
-            className="bg-primary text-primary-foreground mt-5 min-h-11 rounded-md px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="mt-5 min-h-11"
             onClick={sessionError ? () => {
               void restoreSession().catch(() => {})
             } : beginLogin}
           >
             {sessionError ? '重试连接' : '前往 DogeOW 登录'}
-          </button>
+          </Button>
         </div>
       </main>
     )

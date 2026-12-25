@@ -11,16 +11,16 @@ export const GameBoard = memo<GameBoardProps>(({ board, currentPiece }) => {
   const displayBoard = createDisplayBoard(board, currentPiece)
 
   return (
-    <div className="rounded bg-slate-950/90 p-2 shadow-md">
+    <div className="overflow-hidden rounded-xl border border-border bg-stone-900 p-1.5">
       <div className="relative">
         {displayBoard.map((row, y) => (
           <div key={y} className="flex">
             {row.map((cell, x) => (
               <div
                 key={`${y}-${x}`}
-                className="h-4 w-4 border border-slate-900/30 transition-colors duration-150 sm:h-5 sm:w-5 md:h-6 md:w-6"
+                className="aspect-square min-w-0 flex-1 border border-white/[0.045]"
                 style={{
-                  backgroundColor: cell || '#0f0f0f',
+                  backgroundColor: cell || '#20211e',
                 }}
               />
             ))}

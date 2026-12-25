@@ -767,3 +767,11 @@ Multi-iteration visual pass (cycles 4–8) with Playwright canvas screenshots af
 - Arcade browser review /tmp/game-controls-browser-qa/report.json confirms 2048 DOM/state tile conservation, settled text visibility, Snake click-start then keyboard movement and collision result overlay. The standard client captured mid-transition 2048 text; settled screenshot after 600ms displays all values. No product change was needed for that capture timing.
 - Final preview: /tmp/game-project-qa/home-production.png. Test auth/image fixtures do not establish real production SSO or image-provider behavior. No commits, pushes or deployment; pre-existing edits preserved.
 - TODOs for this request: none. Further improvements can target game-specific visual design or real-device profiling as separate follow-up work.
+
+## 2026-12-03 游戏界面统一
+
+- 本次需求为「改进整个项目，各游戏UI统一」。
+- 首页和游戏页共用浅深主题、分类、像素图标与返回导航。游戏规则、状态面板和结算卡使用相同的控件和表面色，全屏玩法保留原有场景。
+- 两款图片拼图共用选图和上传控件，更换原先返回 404 的图片。已在 320px 视口验证图片列表可单独横向滑动、末项可选择、页面宽度不变。未拖动的悬浮快捷菜单随屏幕宽度保持右下定位，手动位置会持久保存。
+- 桌面浅色和手机深色检查覆盖全部 14 款游戏的入口及对应操作。已验证筛选、收藏、最近游玩、规则弹窗、牌桌下注、投球、拼图移动及图片上传。使用本地测试登录，地产棋局联机界面使用模拟房间，射击场检查范围为规则、设置和记录。
+- 最终本地验证通过：129 个测试文件共 898 项测试（默认超时、2 个并行工作进程）、ESLint、TypeScript、生产构建与 diff 检查。未部署。本次无待办。

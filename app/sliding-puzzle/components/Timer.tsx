@@ -1,35 +1,23 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { GameStat } from '@/components/game'
 
-interface TimerProps {
-  startTime: Date
-}
-
-export function Timer({ startTime }: TimerProps) {
-  const [elapsedTime, setElapsedTime] = useState(0)
+export function Timer({ startTime, completedAt = null }: { startTime: Date; completedAt?: Date | null }) {
+  const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date()
-      const timeElapsed = Math.floor((now.getTime() - startTime.getTime()) / 1000)
-      setElapsedTime(timeElapsed)
-    }, 1000)
-
+    const update = () => {
+      const end = completedAt ?? new Date()
+      setElapsed(Math.floor((end.getTime() - startTime.getTime()) / 1000))
+    }
+    update()
+    if (completedAt) return
+    const interval = setInterval(update, 1000)
     return () => clearInterval(interval)
-  }, [startTime])
+  }, [startTime, completedAt])
 
-  // 格式化时间为 mm:ss
-  const formatTime = (seconds: number) => {
-    const minutes = Math.floor(seconds / 60)
-    const remainingSeconds = seconds % 60
-    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`
-  }
-
-  return (
-    <div className="text-center font-mono">
-      <div className="text-sm text-gray-500">用时</div>
-      <div className="font-semibold">{formatTime(elapsedTime)}</div>
-    </div>
-  )
+  const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0')
+  const seconds = (elapsed % 60).toString().padStart(2, '0')
+  return <GameStat label="用时" value={`${minutes}:${seconds}`} />
 }

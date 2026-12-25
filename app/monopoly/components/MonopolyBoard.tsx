@@ -194,15 +194,15 @@ export function MonopolyBoard({
         }}
       >
         <div
-          className="min-h-0 overflow-hidden rounded-md bg-white/80 p-3 dark:bg-stone-900/85"
+          className="min-h-0 overflow-hidden rounded-md bg-muted p-3"
           style={{ gridColumn: `2 / ${layout.cols}`, gridRow: `2 / ${layout.rows}` }}
         >
           {center ?? (
             <div className="flex size-full flex-col items-center justify-center text-center">
-              <div className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+              <div className="text-xl font-semibold text-foreground">
                 DogeOW 地产棋局
               </div>
-              <div className="mt-2 max-w-xs text-sm text-stone-600 dark:text-stone-400">
+              <div className="mt-2 max-w-xs text-sm text-muted-foreground">
                 实时对局 · 城市投资 · 机会与公益福利
               </div>
             </div>
@@ -219,7 +219,7 @@ export function MonopolyBoard({
             <div
               key={tile.index}
               className={cn(
-                'relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-white p-1 text-[11px] shadow-xs transition-[background-color,box-shadow,transform] duration-150 dark:border-stone-700 dark:bg-stone-900',
+                'relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-card p-1 text-[11px] shadow-xs transition-[background-color,box-shadow,transform] duration-150',
                 highlightedPosition === tile.index &&
                   'animate-[monopoly-tile-pulse_0.5s_ease-in-out_infinite] shadow-[inset_0_0_0_2px_rgb(56_189_248)]',
                 currentPlayerId &&
@@ -232,7 +232,7 @@ export function MonopolyBoard({
               <div className="flex items-center justify-between gap-1">
                 <TileIcon type={tile.type} />
                 {property && (
-                  <span className="truncate font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                  <span className="truncate font-mono text-[10px] text-muted-foreground">
                     {formatMoney(property.price)}
                   </span>
                 )}
@@ -241,13 +241,13 @@ export function MonopolyBoard({
                 <div className="mt-1 h-1 rounded-full" style={{ backgroundColor: tile.color }} />
               )}
               <div
-                className="mt-1 truncate font-medium text-stone-900 dark:text-stone-100"
+                className="mt-1 truncate font-medium text-foreground"
                 title={tile.name}
               >
                 {tile.name}
               </div>
               {property?.owner_name && (
-                <div className="truncate text-[10px] text-stone-500 dark:text-stone-400">
+                <div className="truncate text-[10px] text-muted-foreground">
                   {property.owner_name}
                 </div>
               )}

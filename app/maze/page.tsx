@@ -1,14 +1,16 @@
 'use client'
 
+import { GameHeader } from '@/components/layout/GameHeader'
 import { GameRulesDialog } from '@/components/ui/game-rules-dialog'
 import MazeGame from './components/MazeGame'
 
 export default function MazePage() {
   return (
     <div className="bg-background min-h-screen">
-      <div className="container mx-auto px-4 py-6">
-        <div className="mb-4 flex items-center justify-between print:hidden">
-          <h1 className="text-xl font-bold">迷宫</h1>
+      <GameHeader
+        gameId="maze"
+        className="print:hidden"
+        actions={
           <GameRulesDialog
             title="迷宫游戏说明"
             rules={[
@@ -22,8 +24,9 @@ export default function MazePage() {
               '绿色方块是起点，红色方块是终点',
             ]}
           />
-        </div>
-
+        }
+      />
+      <div className="mx-auto w-full max-w-5xl px-3 pt-3 pb-6 sm:px-4 sm:pt-5 print:p-0">
         <MazeGame />
       </div>
     </div>

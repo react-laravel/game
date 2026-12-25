@@ -1,14 +1,10 @@
 'use client'
 
 import React, { useState, Suspense } from 'react'
-import Image from 'next/image'
-import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import dynamic from 'next/dynamic'
-import { Upload, Image as ImageIcon } from 'lucide-react'
 import { GameHud, GameStage } from '@/components/game'
-import { imageAsset } from '@/lib/helpers/assets'
-import { cn } from '@/lib/helpers'
+import { defaultPuzzleImage, PuzzleImagePicker } from '@/components/game/PuzzleImagePicker'
 
 const JigsawPuzzle = dynamic(() => import('./components/JigsawPuzzle'), {
   ssr: false,
@@ -19,46 +15,11 @@ const GAME_RULES = [
   '将拼图块拖拽到正确的位置',
   '拼图块会自动吸附到正确位置',
   '完成所有拼图块的放置即可获胜',
-  '支持触摸拖拽操作',
+  '触屏可先点选拼图块，再点选棋盘上的位置',
 ]
-
-const SYSTEM_IMAGES = [
-  {
-    id: 'bg1',
-    name: '风景1',
-    url: imageAsset('/images/backgrounds/F_RIhiObMAA-c8N.jpeg'),
-    thumbnail: imageAsset('/images/backgrounds/F_RIhiObMAA-c8N.jpeg'),
-  },
-  {
-    id: 'bg3',
-    name: '风景2',
-    url: imageAsset('/images/backgrounds/wallhaven-72rd8e_2560x1440-1.webp'),
-    thumbnail: imageAsset('/images/backgrounds/wallhaven-72rd8e_2560x1440-1.webp'),
-  },
-  {
-    id: 'project1',
-    name: '游戏界面',
-    url: imageAsset('/images/projects/game.png'),
-    thumbnail: imageAsset('/images/projects/game.png'),
-  },
-  {
-    id: 'project2',
-    name: '实验室',
-    url: imageAsset('/images/projects/lab.png'),
-    thumbnail: imageAsset('/images/projects/lab.png'),
-  },
-  {
-    id: 'project3',
-    name: '笔记应用',
-    url: imageAsset('/images/projects/note.png'),
-    thumbnail: imageAsset('/images/projects/note.png'),
-  },
-]
-
-const DEFAULT_IMAGE = SYSTEM_IMAGES[0]
 
 function JigsawPuzzleGame() {
-  const [selectedImage, setSelectedImage] = useState<string>(DEFAULT_IMAGE.url)
+  const [selectedImage, setSelectedImage] = useState(defaultPuzzleImage)
   const [difficulty, setDifficulty] = useState<number>(3)
   const [gameKey, setGameKey] = useState(0)
 
@@ -68,113 +29,41 @@ function JigsawPuzzleGame() {
     setGameKey(prev => prev + 1)
   }
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file && file.type.startsWith('image/')) {
-      const reader = new FileReader()
-      reader.onload = e => {
-        const imageUrl = e.target?.result as string
-        startGame(imageUrl)
-      }
-      reader.readAsDataURL(file)
-    }
-  }
-
-  const handleGameComplete = () => {
-    // Completion UI is handled in-game by CompletionMessage
-  }
-
   return (
-    <GameStage title="传统拼图" rules={GAME_RULES} contentClassName="items-center">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-        <GameHud>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">拼图难度</span>
-              <span className="rounded border px-2 py-1 font-mono text-xs">
-                {difficulty}×{difficulty} ({difficulty * difficulty} 块)
-              </span>
-            </div>
-            <Slider
-              value={[difficulty]}
-              onValueChange={value => startGame(undefined, value[0])}
-              min={2}
-              max={8}
-              step={1}
-              className="w-full"
-            />
-            <div className="text-muted-foreground flex justify-between text-xs">
-              <span>简单 (2×2)</span>
-              <span>中等 (4×4)</span>
-              <span>困难 (8×8)</span>
-            </div>
-          </div>
-        </GameHud>
-
-        <GameHud>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <div className="relative">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileUpload}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+    <GameStage gameId="jigsaw-puzzle" title="传统拼图" rules={GAME_RULES} contentClassName="items-center pt-3 sm:pt-5">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+        <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <GameHud className="flex flex-col justify-center">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <h2 className="font-semibold">拼图难度</h2>
+                <span className="rounded border px-2 py-1 font-mono text-xs">
+                  {difficulty}×{difficulty} ({difficulty * difficulty} 块)
+                </span>
+              </div>
+              <Slider
+                aria-label="拼图难度"
+                value={[difficulty]}
+                onValueChange={value => startGame(undefined, value[0])}
+                min={2}
+                max={8}
+                step={1}
+                className="h-5 w-full"
               />
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
-                <Upload className="h-4 w-4" />
-                上传图片
-              </Button>
+              <div className="text-muted-foreground flex justify-between text-xs">
+                <span>简单 (2×2)</span>
+                <span>中等 (4×4)</span>
+                <span>困难 (8×8)</span>
+              </div>
             </div>
-          </div>
-        </GameHud>
+          </GameHud>
 
-        <GameHud>
-          <div className="space-y-2">
-            <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <ImageIcon className="h-4 w-4" />
-              系统图片
-            </div>
-            <div className="flex gap-3 overflow-x-auto pb-2">
-              {SYSTEM_IMAGES.map(image => {
-                const isActive = selectedImage === image.url
-                return (
-                  <button
-                    key={image.id}
-                    type="button"
-                    onClick={() => startGame(image.url)}
-                    className={cn(
-                      'flex flex-col items-center gap-2 rounded-2xl border px-2 py-2 transition-colors',
-                      isActive
-                        ? 'border-primary ring-2 ring-primary'
-                        : 'border-border/60 hover:border-primary'
-                    )}
-                  >
-                    <Image
-                      src={image.thumbnail}
-                      alt={image.name}
-                      width={72}
-                      height={72}
-                      className="rounded-xl object-cover"
-                    />
-                    <span className="text-muted-foreground text-xs">{image.name}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </GameHud>
+          <GameHud>
+            <PuzzleImagePicker selectedImage={selectedImage} onSelect={startGame} />
+          </GameHud>
+        </div>
 
-        {selectedImage && (
-          <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/50 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.12)] backdrop-blur-sm">
-            <div key={`game-${gameKey}`}>
-              <JigsawPuzzle
-                imageUrl={selectedImage}
-                size={difficulty}
-                onComplete={handleGameComplete}
-              />
-            </div>
-          </div>
-        )}
+        <JigsawPuzzle key={gameKey} imageUrl={selectedImage} size={difficulty} />
       </div>
     </GameStage>
   )

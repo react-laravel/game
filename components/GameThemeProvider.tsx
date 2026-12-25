@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
-import { GAME_THEME_STORAGE_KEY, isGameTheme, type GameTheme } from '@/lib/theme'
+import { GAME_CANVAS_COLORS, GAME_THEME_STORAGE_KEY, isGameTheme, type GameTheme } from '@/lib/theme'
 
 interface GameThemeContextValue {
   theme: GameTheme | null
@@ -38,7 +38,7 @@ function getSystemTheme(): GameTheme {
 function applyTheme(theme: GameTheme) {
   const root = document.documentElement
   const isDark = theme === 'dark'
-  const backgroundColor = isDark ? '#0a0a0a' : '#ffffff'
+  const backgroundColor = GAME_CANVAS_COLORS[theme]
 
   root.classList.toggle('dark', isDark)
   root.style.colorScheme = theme

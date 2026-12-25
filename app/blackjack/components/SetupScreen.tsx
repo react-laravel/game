@@ -32,26 +32,25 @@ export function SetupScreen() {
   const broke = accountChips < MIN_BET
 
   return (
-    <Card className="mx-auto max-w-lg border-white/15 bg-black/20 text-emerald-50 shadow-lg backdrop-blur-sm">
+    <Card className="rounded-2xl py-5 sm:py-6">
       <CardHeader>
         <CardTitle className="text-xl">开设牌桌</CardTitle>
-        <CardDescription className="text-emerald-100/70">
+        <CardDescription>
           选择坐庄或做闲家。账号筹码持久保存，只靠对局输赢变动。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* 我的余额（最显眼） */}
-        <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-amber-500/15 to-orange-500/5 px-4 py-4">
+        <div className="rounded-xl border border-emerald-950 bg-emerald-950 px-4 py-4 text-emerald-50">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20">
-                <Wallet className="h-5 w-5 text-amber-500" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                <Wallet className="h-5 w-5 text-emerald-100" />
               </div>
               <div>
-                <p className="text-muted-foreground text-xs font-medium tracking-wide">
+                <p className="text-sm font-semibold">
                   我的余额
                 </p>
-                <p className="text-muted-foreground mt-0.5 text-[11px]">
+                <p className="mt-0.5 text-xs text-emerald-100/80">
                   新用户 {ACCOUNT_INITIAL_CHIPS} · 无上限 · 归零不重置
                 </p>
               </div>
@@ -60,12 +59,12 @@ export function SetupScreen() {
               <p
                 className={cn(
                   'text-3xl font-black tabular-nums tracking-tight',
-                  broke ? 'text-red-500' : 'text-amber-600 dark:text-amber-400'
+                  broke ? 'text-red-300' : 'text-amber-200'
                 )}
               >
                 {accountChips.toLocaleString()}
               </p>
-              <p className="text-muted-foreground text-[10px]">筹码</p>
+              <p className="text-xs text-emerald-100/80">筹码</p>
             </div>
           </div>
         </div>
@@ -85,6 +84,7 @@ export function SetupScreen() {
                 emitBlackjackSfx('click')
                 setRole('player')
               }}
+              aria-pressed={config.role === 'player'}
               className={cn(
                 'flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition',
                 config.role === 'player'
@@ -104,6 +104,7 @@ export function SetupScreen() {
                 emitBlackjackSfx('click')
                 setRole('dealer')
               }}
+              aria-pressed={config.role === 'dealer'}
               className={cn(
                 'flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition',
                 config.role === 'dealer'
@@ -111,7 +112,7 @@ export function SetupScreen() {
                   : 'border-border hover:border-primary/40'
               )}
             >
-              <Crown className="h-8 w-8 text-amber-500" />
+              <Crown className="h-8 w-8 text-primary" />
               <span className="font-semibold">坐庄</span>
               <span className="text-muted-foreground text-center text-xs">
                 账号筹码作为庄家资金，对战机器人闲家
@@ -126,6 +127,7 @@ export function SetupScreen() {
             {Array.from({ length: MAX_SEATS - MIN_SEATS + 1 }, (_, i) => MIN_SEATS + i).map(n => (
               <Button
                 key={n}
+                aria-pressed={config.seatCount === n}
                 type="button"
                 size="sm"
                 variant={config.seatCount === n ? 'default' : 'outline'}
@@ -154,6 +156,7 @@ export function SetupScreen() {
             <Button
               type="button"
               size="sm"
+              aria-pressed={autoPlay.autoNextRound}
               variant={autoPlay.autoNextRound ? 'default' : 'outline'}
               onClick={() => {
                 emitBlackjackSfx('click')

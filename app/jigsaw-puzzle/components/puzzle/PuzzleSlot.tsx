@@ -7,9 +7,8 @@ interface PuzzleSlotProps {
   isSelected: boolean
   isWronglyPlaced: boolean
   imageUrl: string
-  pieceSize: number
-  getBackgroundSize: (pieceSize: number) => string
-  getBackgroundPosition: (row: number, col: number, pieceSize: number) => string
+  getBackgroundSize: () => string
+  getBackgroundPosition: (row: number, col: number) => string
   onSlotClick: (slotId: number) => void
   onDragOver: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent, slotId: number) => void
@@ -26,7 +25,6 @@ export const PuzzleSlot = React.memo(function PuzzleSlot({
   isSelected,
   isWronglyPlaced,
   imageUrl,
-  pieceSize,
   getBackgroundSize,
   getBackgroundPosition,
   onSlotClick,
@@ -38,31 +36,29 @@ export const PuzzleSlot = React.memo(function PuzzleSlot({
   const slotImageStyle = piece
     ? {
         backgroundImage: `url(${imageUrl})`,
-        backgroundSize: getBackgroundSize(pieceSize),
-        backgroundPosition: getBackgroundPosition(piece.row, piece.col, pieceSize),
+        backgroundSize: getBackgroundSize(),
+        backgroundPosition: getBackgroundPosition(piece.row, piece.col),
         backgroundRepeat: 'no-repeat',
       }
     : {}
 
   return (
-    <div
+    <button
+      type="button"
+      aria-label={`第 ${slot.row + 1} 行第 ${slot.col + 1} 列，${piece ? `图片块 ${piece.id + 1}` : '空位'}`}
       onClick={() => onSlotClick(slot.id)}
       onDragOver={onDragOver}
       onDrop={e => onDrop(e, slot.id)}
-      className={`relative cursor-pointer ${
+      className={`relative cursor-pointer focus-visible:z-10 ${
         slot.pieceId !== null
           ? isSelected
-            ? 'ring-2 ring-gray-400 ring-inset'
+            ? 'ring-2 ring-primary ring-inset'
             : isWronglyPlaced
               ? 'ring-2 ring-red-400 ring-inset'
               : ''
-          : 'border border-dashed border-gray-300 bg-gray-50/50 hover:bg-gray-100/50'
-      } ${draggedPiece !== null && slot.pieceId === null ? 'border-gray-400 bg-gray-100' : ''} ${selectedPlacedPiece !== null && slot.pieceId === null ? 'border-gray-400 bg-gray-100' : ''} `}
-      style={{
-        width: `${pieceSize}px`,
-        height: `${pieceSize}px`,
-        ...slotImageStyle,
-      }}
+          : 'border border-dashed border-border bg-muted hover:bg-accent'
+      } ${draggedPiece !== null && slot.pieceId === null ? 'border-primary/60 bg-primary/10' : ''} ${selectedPlacedPiece !== null && slot.pieceId === null ? 'border-primary/60 bg-primary/10' : ''} `}
+      style={slotImageStyle}
     />
   )
 })

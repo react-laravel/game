@@ -40,7 +40,7 @@ function HandBlock({
   return (
     <div className="flex flex-col items-center gap-0.5 rounded-lg px-0.5">
       {label && (
-        <span className="text-[9px] text-emerald-100/50">{label}</span>
+        <span className="text-[9px] text-emerald-100/80">{label}</span>
       )}
       {doubled && (
         <span className="rounded bg-orange-500/30 px-1 text-[9px] font-semibold text-orange-100">
@@ -51,7 +51,7 @@ function HandBlock({
         {showCards ? (
           <CardFan cards={hand.cards} size="xs" />
         ) : (
-          <span className="text-[10px] text-emerald-100/40">…</span>
+          <span className="text-[10px] text-emerald-100/80">…</span>
         )}
       </div>
       <div className="flex h-5 flex-wrap items-center justify-center gap-0.5">
@@ -123,11 +123,11 @@ export function PlayerSeat({ seat, isActive, featured }: PlayerSeatProps) {
           <span className="rounded bg-white/10 px-1 text-[9px] text-emerald-100/70">分</span>
         )}
       </div>
-      <div className="h-4 text-[10px] tabular-nums text-emerald-100/55">{seat.chips}</div>
+      <div className="h-4 text-[10px] tabular-nums text-emerald-100/80">{seat.chips}</div>
 
       {waiting ? (
         <div className="blackjack-seat-waiting flex h-[4.75rem] flex-col items-center justify-center">
-          <span className="h-4 text-[10px] text-emerald-100/40">
+          <span className="h-4 text-[10px] text-emerald-100/80">
             {spectating ? '观战' : '…'}
           </span>
         </div>

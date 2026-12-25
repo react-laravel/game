@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { GameStat } from '@/components/game'
 
 interface TimerProps {
   startTime: Date
@@ -23,15 +24,7 @@ export function Timer({ startTime, isComplete }: TimerProps) {
     return () => clearInterval(interval)
   }, [startTime, isComplete])
 
-  const minutes = Math.floor(time / 60)
-  const seconds = time % 60
-
-  return (
-    <div className="text-center font-mono">
-      <div className="text-sm text-gray-500">用时</div>
-      <div className="font-semibold">
-        {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
-      </div>
-    </div>
-  )
+  const minutes = Math.floor(time / 60).toString().padStart(2, '0')
+  const seconds = (time % 60).toString().padStart(2, '0')
+  return <GameStat label="用时" value={`${minutes}:${seconds}`} />
 }

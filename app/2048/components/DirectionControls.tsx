@@ -1,6 +1,7 @@
 /**
  * 2048方向控制组件
  */
+import { GameHud } from '@/components/game'
 import { Button } from '@/components/ui/button'
 
 type Direction = 'up' | 'down' | 'left' | 'right'
@@ -26,12 +27,14 @@ export function DirectionControls({
   showRandomDirection,
 }: DirectionControlsProps) {
   return (
-    <div className="mb-6">
+    <GameHud>
+      <h2 className="mb-3 text-sm font-semibold">方向控制</h2>
       <div className="flex flex-col items-center space-y-2">
         <Button
           variant="outline"
           size="lg"
-          className="h-12 w-24 rounded-xl p-0 text-xl"
+          className="h-11 w-16 rounded-xl p-0 text-xl"
+          aria-label="向上移动"
           onClick={() => onMove('up')}
           disabled={disabled}
         >
@@ -42,7 +45,8 @@ export function DirectionControls({
           <Button
             variant="outline"
             size="lg"
-            className="h-12 w-24 rounded-xl p-0 text-xl"
+            className="h-11 w-16 rounded-xl p-0 text-xl"
+            aria-label="向左移动"
             onClick={() => onMove('left')}
             disabled={disabled}
           >
@@ -52,7 +56,8 @@ export function DirectionControls({
           <Button
             variant="outline"
             size="lg"
-            className="h-12 w-12 rounded-xl p-0 text-lg"
+            className="h-11 w-12 rounded-xl p-0 text-lg"
+            aria-label="随机移动一步"
             onClick={onRandomMove}
             disabled={disabled}
           >
@@ -62,7 +67,8 @@ export function DirectionControls({
           <Button
             variant="outline"
             size="lg"
-            className="h-12 w-24 rounded-xl p-0 text-xl"
+            className="h-11 w-16 rounded-xl p-0 text-xl"
+            aria-label="向右移动"
             onClick={() => onMove('right')}
             disabled={disabled}
           >
@@ -73,13 +79,14 @@ export function DirectionControls({
         <Button
           variant="outline"
           size="lg"
-          className="h-12 w-24 rounded-xl p-0 text-xl"
+          className="h-11 w-16 rounded-xl p-0 text-xl"
+          aria-label="向下移动"
           onClick={() => onMove('down')}
           disabled={disabled}
         >
           {DIRECTION_SYMBOLS.down}
         </Button>
       </div>
-    </div>
+    </GameHud>
   )
 }

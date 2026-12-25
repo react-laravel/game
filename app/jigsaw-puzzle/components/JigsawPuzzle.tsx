@@ -26,7 +26,7 @@ import {
 interface JigsawPuzzleProps {
   imageUrl: string
   size: number
-  onComplete: () => void
+  onComplete?: () => void
 }
 
 export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzleProps) {
@@ -35,6 +35,7 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
   const [startTime, setStartTime] = useState(new Date())
   const [isComplete, setIsComplete] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
   const [draggedPiece, setDraggedPiece] = useState<number | null>(null)
   const [showFloatingReference, setShowFloatingReference] = useState(false)
   const [selectedPlacedPiece, setSelectedPlacedPiece] = useState<number | null>(null)
@@ -51,8 +52,7 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
   const [imageDimensions, setImageDimensions] = useState({ width: 0, height: 0 })
   const { stats, updateStats } = useJigsawStats(size)
 
-  const puzzleSize = Math.min(400, Math.max(300, 60 * size))
-  const pieceSize = puzzleSize / size
+  const puzzleSize = Math.min(420, Math.max(360, 60 * size))
 
   // 初始化拼图
   const initializePuzzle = useCallback(() => {
@@ -69,18 +69,23 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
 
   // 图片加载完成后初始化拼图
   useEffect(() => {
+    let active = true
     if (imageUrl) {
       loadImage(imageUrl)
         .then(dimensions => {
+          if (!active) return
+          setImageFailed(false)
           setImageDimensions(dimensions)
           setImageLoaded(true)
           initializePuzzle()
         })
         .catch(() => {
-          console.error('图片加载失败')
+          if (!active) return
+          setImageFailed(true)
           setImageLoaded(false)
         })
     }
+    return () => { active = false }
   }, [imageUrl, initializePuzzle])
 
   // 检查游戏完成状态
@@ -89,7 +94,7 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
       setIsComplete(true)
       const completionTime = Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
       updateStats(completionTime, pieces.length)
-      onComplete()
+      onComplete?.()
     }
   }, [pieces, slots, startTime, updateStats, onComplete, isComplete, imageLoaded])
 
@@ -113,7 +118,6 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
     handleDragOver,
     handleDrop,
     handlePieceClick,
-    handlePlacedPieceClick,
     handleSlotClick,
     cancelSelection,
   } = usePuzzleInteraction({
@@ -189,7 +193,6 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
   // 处理拼图块预览事件
   const handlePiecePreviewStart = useCallback(
     (e: React.MouseEvent | React.TouchEvent, piece: PuzzlePiece) => {
-      e.preventDefault()
       e.stopPropagation()
 
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -221,26 +224,23 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
 
   // 背景尺寸和位置计算函数
   const getBackgroundSizeMemo = useCallback(
-    (pieceSize: number) => {
-      return getBackgroundSize(pieceSize, size, imageDimensions)
+    () => {
+      return getBackgroundSize(size, imageDimensions)
     },
     [size, imageDimensions]
   )
 
   const getBackgroundPositionMemo = useCallback(
-    (row: number, col: number, pieceSize: number) => {
-      return getBackgroundPosition(row, col, pieceSize, size, imageDimensions)
+    (row: number, col: number) => {
+      return getBackgroundPosition(row, col, size, imageDimensions)
     },
     [size, imageDimensions]
   )
 
   if (!imageLoaded) {
     return (
-      <Card className="p-8 text-center">
-        <div className="animate-pulse">
-          <div className="mx-auto mb-4 h-64 w-64 rounded-lg bg-gray-200"></div>
-          <p>加载图片中...</p>
-        </div>
+      <Card className="grid min-h-48 place-items-center p-4 text-center text-sm text-muted-foreground" role="status">
+        {imageFailed ? '无法加载这张图片，请选择其他图片或上传本地图片。' : '加载图片中…'}
       </Card>
     )
   }
@@ -257,14 +257,14 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
         onReset={resetGame}
       />
 
-      <div className="relative flex w-full max-w-6xl flex-col items-center justify-center gap-6 lg:flex-row">
+      <div className="relative grid w-full items-start gap-4 md:grid-cols-2">
         {/* 浮动原图参考 */}
         {showFloatingReference && (
           <FloatingReference imageUrl={imageUrl} onClose={() => setShowFloatingReference(false)} />
         )}
 
         {/* 拼图区域 */}
-        <div className="flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
           <PuzzleBoard
             size={size}
             puzzleSize={puzzleSize}
@@ -291,7 +291,7 @@ export default function JigsawPuzzle({ imageUrl, size, onComplete }: JigsawPuzzl
         </div>
 
         {/* 拼图块选择区域 */}
-        <div className="flex w-full flex-col items-center space-y-4 lg:w-auto">
+        <div className="flex min-w-0 flex-col items-center gap-3">
           {/* 统计信息 */}
           <GameStats
             gamesCompleted={stats.gamesCompleted}

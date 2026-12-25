@@ -14,7 +14,6 @@ export const FloatingReference = memo<FloatingReferenceProps>(({ imageUrl, onClo
   const [magnifierPosition, setMagnifierPosition] = useState({ x: 0, y: 0 })
 
   const handleMagnifierStart = (e: React.MouseEvent | React.TouchEvent) => {
-    e.preventDefault()
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
@@ -28,7 +27,6 @@ export const FloatingReference = memo<FloatingReferenceProps>(({ imageUrl, onClo
 
   const handleMagnifierMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (!magnifierVisible) return
-    e.preventDefault()
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
@@ -45,22 +43,23 @@ export const FloatingReference = memo<FloatingReferenceProps>(({ imageUrl, onClo
   }
 
   return (
-    <div className="fixed top-4 right-4 z-50 lg:absolute lg:top-0 lg:right-0 lg:z-10">
-      <Card className="border-primary/20 border-2 bg-white/95 p-1.5 shadow-lg backdrop-blur-sm">
+    <div className="fixed top-[calc(4.5rem+env(safe-area-inset-top))] right-3 z-50">
+      <Card className="gap-1 border-border bg-card p-1.5 shadow-lg backdrop-blur-sm">
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-xs font-medium text-gray-600">原图参考</span>
+          <span className="text-xs font-medium text-foreground">原图参考</span>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="h-5 w-5 p-0 hover:bg-gray-100"
+            aria-label="关闭原图参考"
+            className="size-8 p-0 hover:bg-muted"
           >
             <EyeOff className="h-3 w-3" />
           </Button>
         </div>
-        <div className="relative h-32 w-32 overflow-hidden rounded border border-gray-200">
+        <div className="relative h-32 w-32 overflow-hidden rounded border border-border">
           <div
-            className="relative h-full w-full cursor-crosshair"
+            className="relative h-full w-full touch-none cursor-crosshair"
             onMouseDown={handleMagnifierStart}
             onMouseMove={handleMagnifierMove}
             onMouseUp={handleMagnifierEnd}
@@ -69,7 +68,7 @@ export const FloatingReference = memo<FloatingReferenceProps>(({ imageUrl, onClo
             onTouchMove={handleMagnifierMove}
             onTouchEnd={handleMagnifierEnd}
           >
-            <Image src={imageUrl} alt="浮动原图参考" fill className="object-cover" sizes="128px" />
+            <Image src={imageUrl} alt="浮动原图参考" draggable={false} fill className="object-cover" sizes="128px" />
 
             {/* 放大镜 */}
             {magnifierVisible && (

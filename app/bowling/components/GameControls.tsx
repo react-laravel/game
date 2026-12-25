@@ -26,7 +26,7 @@ export function GameControls({
       {canThrow && !ballThrown && (
         <>
           <div className="pointer-events-none absolute top-1/2 right-4 z-20 flex -translate-y-1/2 flex-col items-center gap-2">
-            <div className="text-[10px] tracking-[0.18em] text-white/45 uppercase">力度</div>
+            <div className="rounded-md bg-black/65 px-1.5 py-1 text-[11px] text-white uppercase">力度</div>
             <div className="relative h-40 w-3 overflow-hidden rounded-full bg-white/10">
               <div
                 className="absolute inset-x-0 bottom-0 rounded-full"
@@ -41,7 +41,7 @@ export function GameControls({
                 }}
               />
             </div>
-            <div className="font-mono text-xs text-white/70">
+            <div className="rounded-md bg-black/65 px-1.5 py-1 font-mono text-xs text-white">
               {isCharging ? `${chargePower}` : gyroEnabled ? 'GYRO' : 'AIM'}
             </div>
           </div>
@@ -61,7 +61,7 @@ export function GameControls({
       {canThrow && !ballThrown && (
         <button
           type="button"
-          className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 touch-none rounded-2xl border border-white/15 bg-amber-400 px-8 py-3 text-sm font-black text-zinc-950 shadow-[0_12px_40px_rgba(251,191,36,0.28)] active:scale-[0.98]"
+          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 touch-none rounded-xl bg-primary px-8 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 active:scale-[0.98]"
           onMouseDown={onChargeStart}
           onMouseUp={onChargeEnd}
           onMouseLeave={onChargeEnd}
@@ -74,7 +74,7 @@ export function GameControls({
       )}
 
       {ballThrown && (
-        <div className="pointer-events-none absolute top-24 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/55 px-4 py-2 text-xs tracking-[0.18em] text-white/70 uppercase">
+        <div className="pointer-events-none absolute top-36 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/55 px-4 py-2 text-xs tracking-[0.18em] text-white/70 uppercase">
           球在滚动
         </div>
       )}

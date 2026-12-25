@@ -337,13 +337,14 @@ export default function SnakeGame() {
   }, [gameOver, resetGame])
 
   const renderControlButton = useCallback(
-    (direction: Direction, symbol: string, className?: string) => (
+    (direction: Direction, symbol: string, label: string, className?: string) => (
       <Button
         variant="outline"
         size="sm"
         onClick={() => changeDirection(direction)}
+        aria-label={label}
         disabled={!gameStarted || gameOver}
-        className={`h-12 w-12 rounded-xl border-white/15 bg-white/5 text-lg font-black text-white hover:bg-white/10 ${className || ''}`}
+        className={`h-11 w-16 rounded-xl text-lg font-bold ${className || ''}`}
       >
         {symbol}
       </Button>
@@ -353,28 +354,26 @@ export default function SnakeGame() {
 
   return (
     <GameStage
+      gameId="snake"
       title="贪吃蛇"
       rules={SNAKE_RULES}
-      fill
-      className="bg-zinc-950 text-white"
       onContextMenu={e => e.preventDefault()}
     >
-      <div className="mx-auto flex w-full max-w-lg min-h-0 flex-1 flex-col">
-        <GameHud className="mb-3 border-white/10 bg-white/5 text-white [&_.uppercase]:text-white/50">
+      <div className="mx-auto my-auto flex w-full max-w-[min(30rem,max(17rem,calc(100dvh-18rem)))] flex-col gap-3">
+        <GameHud>
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-1 justify-around">
               <GameStat label="当前分数" value={score} />
               <GameStat label="最高分" value={bestScore} />
             </div>
             <div className="flex shrink-0 gap-2">
-              <Button onClick={toggleGame} size="sm" className="bg-amber-400 font-bold text-zinc-950 hover:bg-amber-300">
+              <Button onClick={toggleGame} size="sm">
                 {gameOver ? '重新开始' : gameStarted ? '暂停' : '开始'}
               </Button>
               <Button
                 onClick={resetGame}
                 variant="outline"
                 size="sm"
-                className="border-white/20 bg-transparent text-white hover:bg-white/10"
               >
                 重置
               </Button>
@@ -382,18 +381,18 @@ export default function SnakeGame() {
           </div>
         </GameHud>
 
-        <div className="relative mx-auto flex min-h-0 w-full max-w-[min(100%,calc(100dvh-15rem))] flex-1 items-center">
+        <div className="relative w-full overflow-hidden rounded-2xl">
           <div
-            className="w-full overflow-hidden rounded-3xl border border-white/10 bg-zinc-900 p-2 shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+            className="w-full rounded-2xl border border-border bg-card p-2 shadow-sm"
             data-snake-board
             style={{ touchAction: 'none' }}
           >
             <SnakeBoard snake={snake} food={food} direction={direction} boardSize={BOARD_SIZE} />
           </div>
           <GameResultOverlay open={gameOver} title="游戏结束">
-            <p className="mt-3 text-sm text-white/55">本局分数 {score}</p>
+            <p className="mt-3 text-sm text-muted-foreground">本局分数 {score}</p>
             <Button
-              className="mt-6 w-full bg-amber-400 py-5 font-bold text-zinc-950 hover:bg-amber-300"
+              className="mt-6 w-full"
               onClick={resetGame}
             >
               重新开始
@@ -401,13 +400,11 @@ export default function SnakeGame() {
           </GameResultOverlay>
         </div>
 
-        <div className="mt-3 shrink-0 pb-1">
-          <div className="mb-2 flex justify-center">{renderControlButton('UP', '↑')}</div>
-          <div className="mb-2 flex justify-center space-x-4">
-            {renderControlButton('LEFT', '←')}
-            {renderControlButton('RIGHT', '→')}
-          </div>
-          <div className="flex justify-center">{renderControlButton('DOWN', '↓')}</div>
+        <div className="mx-auto grid grid-cols-3 gap-1.5">
+          {renderControlButton('UP', '↑', '向上移动', 'col-start-2')}
+          {renderControlButton('LEFT', '←', '向左移动', 'row-start-2')}
+          {renderControlButton('DOWN', '↓', '向下移动', 'row-start-2')}
+          {renderControlButton('RIGHT', '→', '向右移动', 'row-start-2')}
         </div>
       </div>
     </GameStage>

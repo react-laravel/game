@@ -2,7 +2,7 @@ import React, { memo, useMemo, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Hash } from 'lucide-react'
+import { Hash, Info } from 'lucide-react'
 import { PuzzlePieceItem } from './PuzzlePieceItem'
 import { toRoman, type PuzzlePiece } from '@/app/jigsaw-puzzle/utils/puzzleUtils'
 
@@ -95,35 +95,39 @@ export const PieceSelectionArea = memo<PieceSelectionAreaProps>(
     }, [pieceGroups.length, pieces, onTabsScrollingChange])
 
     return (
-      <Card className="w-full max-w-md p-4">
+      <Card className="w-full min-w-0 max-w-md gap-2 p-3 sm:p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h4 className="text-sm font-medium text-gray-600">拼图块选择</h4>
+          <h4 className="text-sm font-medium text-foreground">拼图块选择</h4>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={onToggleDebugInfo}
               className="h-7 w-7 p-0 text-xs"
-              title={showDebugInfo ? '隐藏调试信息' : '显示调试信息'}
+              aria-label="布局信息"
+              aria-pressed={showDebugInfo}
+              title={showDebugInfo ? '隐藏布局信息' : '显示布局信息'}
             >
-              D
+              <Info className="h-3 w-3" aria-hidden="true" />
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={onTogglePieceNumbers}
               className="h-7 w-7 p-0"
+              aria-label="拼图块编号"
+              aria-pressed={showPieceNumbers}
               title={showPieceNumbers ? '隐藏编号' : '显示编号'}
             >
               <Hash className="h-3 w-3" />
             </Button>
-            <span className="text-xs text-gray-500">剩余 {remainingCount} 块</span>
+            <span className="text-xs text-muted-foreground">剩余 {remainingCount} 块</span>
           </div>
         </div>
 
         {/* 调试信息 */}
         {showDebugInfo && (
-          <div className="mb-2 rounded bg-gray-50 p-2 text-xs text-gray-400">
+          <div className="mb-2 rounded bg-muted p-2 text-xs text-muted-foreground">
             <div>
               屏幕高度: {typeof window !== 'undefined' ? window.innerHeight : 0}px | 可用高度:{' '}
               {availableHeight}px | 网格空间: {actualAvailableForGrid}px
@@ -173,7 +177,7 @@ export const PieceSelectionArea = memo<PieceSelectionAreaProps>(
                 <div
                   className="grid justify-items-center gap-2"
                   style={{
-                    gridTemplateColumns: `repeat(${colsPerRow}, 1fr)`,
+                    gridTemplateColumns: `repeat(${colsPerRow}, minmax(0, 1fr))`,
                   }}
                 >
                   {group.map((piece: PuzzlePiece) => (
@@ -204,7 +208,7 @@ export const PieceSelectionArea = memo<PieceSelectionAreaProps>(
           <div
             className="grid justify-items-center gap-2"
             style={{
-              gridTemplateColumns: `repeat(${colsPerRow}, 1fr)`,
+              gridTemplateColumns: `repeat(${colsPerRow}, minmax(0, 1fr))`,
             }}
           >
             {pieces.map((piece: PuzzlePiece) => (

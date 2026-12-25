@@ -10,10 +10,10 @@ const MOON_DICE_RULES = [
 export default function MoonDicePage() {
   return (
     <GameStage
+      gameId="moon-dice"
       title="月饼骰子"
       rules={MOON_DICE_RULES}
-      fill
-      contentClassName="px-2 pb-3 sm:px-3"
+      contentClassName="items-center pt-3 sm:pt-5"
     >
       <MoonDiceGame />
     </GameStage>

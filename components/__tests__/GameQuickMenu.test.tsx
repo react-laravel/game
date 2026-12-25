@@ -90,6 +90,23 @@ describe('GameQuickMenu', () => {
     expect(screen.getByRole('menu')).toHaveClass('left-1/2', 'flex-col', 'top-[calc(100%+0.6rem)]')
   })
 
+  it('keeps the default menu in the corner after the viewport grows again', async () => {
+    const originalWidth = window.innerWidth
+    const menu = render(<GameQuickMenu />).getByTestId('game-quick-menu')
+
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 })
+      fireEvent(window, new Event('resize'))
+      await waitFor(() => expect(menu).toHaveStyle({ left: '246px' }))
+
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 })
+      fireEvent(window, new Event('resize'))
+      expect(menu).toHaveStyle({ left: '950px' })
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
+    }
+  })
+
   it('stores the new position after dragging', async () => {
     render(<GameQuickMenu />)
     const trigger = screen.getByRole('button', { name: '展开游戏快捷菜单' })

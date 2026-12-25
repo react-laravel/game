@@ -1,55 +1,20 @@
 'use client'
 
-import React, { useState, useEffect, useCallback, useRef } from 'react'
-import Image from 'next/image'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { useGameStats } from '../hooks/useGameStats'
 import { useGameSounds } from '../hooks/useGameSounds'
 import { createBoard } from '../../sliding-puzzle/utils/board'
 
-// 计时器组件
-function Timer({ startTime }: { startTime: Date }) {
-  const [time, setTime] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date()
-      const elapsed = Math.floor((now.getTime() - startTime.getTime()) / 1000)
-      setTime(elapsed)
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }, [startTime])
-
-  const minutes = Math.floor(time / 60)
-  const seconds = time % 60
-
-  return (
-    <div className="text-center font-mono">
-      <div className="text-sm text-gray-500">用时</div>
-      <div className="font-semibold">
-        {minutes.toString().padStart(2, '0')}:{seconds.toString().padStart(2, '0')}
-      </div>
-    </div>
-  )
-}
-
-// 移动次数组件
-function MoveCounter({ moves }: { moves: number }) {
-  return (
-    <div className="text-center">
-      <div className="text-sm text-gray-500">移动次数</div>
-      <div className="font-semibold">{moves}</div>
-    </div>
-  )
-}
+import { GameResultOverlay } from '@/components/game'
+import { MoveCounter } from '../../sliding-puzzle/components/MoveCounter'
+import { Timer } from '../../sliding-puzzle/components/Timer'
 
 // 图片拼图组件接口
 interface PicturePuzzleProps {
   imageUrl: string
   size: 3 | 4 | 5
-  onComplete: () => void
+  onComplete?: () => void
 }
 
 // 拼图块接口
@@ -67,16 +32,14 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
   const [startTime, setStartTime] = useState(new Date())
   const [isComplete, setIsComplete] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
-  const [previewImage, setPreviewImage] = useState<string>('')
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [imageFailed, setImageFailed] = useState(false)
+  const [completedAt, setCompletedAt] = useState<Date | null>(null)
   const { stats, updateStats } = useGameStats(size)
   const { playMoveSound, playCompleteSound } = useGameSounds()
 
   // 初始化拼图
   const initializePuzzle = useCallback(() => {
     const totalPieces = size * size
-    const puzzleSize = 320 // 拼图总大小
-    const pieceSize = puzzleSize / size
 
     // Numbered tiles use 0 as the blank; picture pieces use the last ID.
     const shuffledOrder = createBoard(size).map(tile => tile === 0 ? totalPieces - 1 : tile - 1)
@@ -96,8 +59,8 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
           ? {}
           : {
               backgroundImage: `url(${imageUrl})`,
-              backgroundSize: `${puzzleSize}px ${puzzleSize}px`,
-              backgroundPosition: `-${correctCol * pieceSize}px -${correctRow * pieceSize}px`,
+              backgroundSize: `${size * 100}% ${size * 100}%`,
+              backgroundPosition: `${correctCol * 100 / (size - 1)}% ${correctRow * 100 / (size - 1)}%`,
               backgroundRepeat: 'no-repeat',
             },
       }
@@ -107,22 +70,25 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
     setMoves(0)
     setStartTime(new Date())
     setIsComplete(false)
+    setCompletedAt(null)
   }, [imageUrl, size])
 
   // 图片加载完成后初始化拼图
   useEffect(() => {
-    if (imageUrl) {
-      const img = new window.Image()
-      img.onload = () => {
-        setImageLoaded(true)
-        setPreviewImage(imageUrl)
-        initializePuzzle()
-      }
-      img.onerror = () => {
-        console.error('图片加载失败')
-        setImageLoaded(false)
-      }
-      img.src = imageUrl
+    const img = new window.Image()
+    img.onload = () => {
+      setImageLoaded(true)
+      setImageFailed(false)
+      initializePuzzle()
+    }
+    img.onerror = () => {
+      setImageLoaded(false)
+      setImageFailed(true)
+    }
+    img.src = imageUrl
+    return () => {
+      img.onload = null
+      img.onerror = null
     }
   }, [imageUrl, initializePuzzle])
 
@@ -171,10 +137,12 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
 
       if (completed) {
         setIsComplete(true)
-        const completionTime = Math.floor((new Date().getTime() - startTime.getTime()) / 1000)
+        const end = new Date()
+        setCompletedAt(end)
+        const completionTime = Math.floor((end.getTime() - startTime.getTime()) / 1000)
         updateStats(completionTime, moves + 1) // +1 因为这是最后一步移动
         playCompleteSound()
-        onComplete()
+        onComplete?.()
       }
     },
     [
@@ -196,7 +164,12 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
   // 键盘控制
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isComplete || !imageLoaded) return
+      const target = e.target instanceof Element ? e.target : null
+      if (isComplete || !imageLoaded || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+          (target?.closest('button, input, textarea, select, a, [role="dialog"], [role="menu"], [contenteditable="true"]') &&
+            !target.closest('[data-puzzle-tile]'))) return
+      if (!e.key.startsWith('Arrow')) return
+      e.preventDefault()
 
       const emptyPiece = pieces.find(p => p.isEmpty)
       if (!emptyPiece) return
@@ -236,137 +209,69 @@ export default function PicturePuzzle({ imageUrl, size, onComplete }: PicturePuz
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [pieces, isComplete, imageLoaded, size, movePiece])
 
-  // 重新开始游戏
-  const resetGame = () => {
-    initializePuzzle()
-  }
-
   if (!imageLoaded) {
     return (
-      <Card className="p-8 text-center">
-        <div className="animate-pulse">
-          <div className="mx-auto mb-4 h-64 w-64 rounded-lg bg-gray-200"></div>
-          <p>加载图片中...</p>
-        </div>
-      </Card>
+      <div className="grid min-h-48 place-items-center rounded-xl bg-muted px-4 text-center text-sm text-muted-foreground" role="status">
+        {imageFailed ? '无法加载这张图片，请选择其他图片或上传本地图片。' : '加载图片中…'}
+      </div>
     )
   }
 
+  const completionTime = completedAt && Math.floor((completedAt.getTime() - startTime.getTime()) / 1000)
+
   return (
-    <div className="flex flex-col items-center">
-      {/* 游戏信息 */}
-      <Card className="mb-4 w-full p-4">
-        <div className="flex items-center justify-between">
-          <MoveCounter moves={moves} />
-          <div className="text-center">
-            <Timer startTime={startTime} />
-          </div>
-          <Button variant="outline" size="sm" onClick={resetGame}>
-            重新开始
-          </Button>
-        </div>
-      </Card>
-
-      <div className="flex flex-col items-start gap-6 lg:flex-row">
-        {/* 拼图游戏区域 */}
-        <div className="flex flex-col items-center">
-          <div
-            role="group"
-            aria-label="图片滑块拼图"
-            className="grid gap-1 rounded-xl border-2 border-gray-300 bg-white p-2 shadow-lg"
-            style={{
-              gridTemplateColumns: `repeat(${size}, 1fr)`,
-              width: '340px',
-              height: '340px',
-            }}
-          >
-            {Array.from({ length: size * size }).map((_, index) => {
-              const piece = pieces.find(p => p.currentIndex === index)
-
-              return (
-                <div
-                  key={index}
-                  onClick={() => movePiece(index)}
-                  className={`relative rounded-md border-2 select-none ${
-                    piece?.isEmpty
-                      ? 'border-dashed border-gray-300 bg-gray-50/50'
-                      : 'hover:border-primary cursor-pointer border-gray-300 bg-white shadow-sm hover:shadow-lg'
-                  } ${isComplete ? 'border-green-400 shadow-green-200' : ''} `}
-                  style={{
-                    width: `${320 / size - 2}px`,
-                    height: `${320 / size - 2}px`,
-                    transition: 'border-color 0.2s, box-shadow 0.2s',
-                    ...(!piece?.isEmpty ? piece?.imageStyle : {}),
-                  }}
-                >
-                  {isComplete && piece?.isEmpty && (
-                    <div className="absolute inset-0 flex items-center justify-center font-bold text-green-600">
-                      ✓
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {isComplete && (
-            <div className="mt-6 animate-bounce text-center">
-              <div className="rounded-xl border-2 border-green-200 bg-green-50 p-4 shadow-lg">
-                <p className="mb-2 text-xl font-bold text-green-600">🎉 恭喜完成！</p>
-                <div className="mb-3 text-sm text-gray-600">
-                  <p>
-                    用时 {Math.floor((new Date().getTime() - startTime.getTime()) / 1000)} 秒，移动{' '}
-                    {moves} 次
-                  </p>
-                  {stats.gamesPlayed > 1 && (
-                    <div className="mt-2 space-y-1">
-                      {stats.bestTime ===
-                        Math.floor((new Date().getTime() - startTime.getTime()) / 1000) && (
-                        <p className="font-medium text-green-600">⚡ 新的最佳时间记录！</p>
-                      )}
-                      {stats.bestMoves === moves && (
-                        <p className="font-medium text-green-600">🎯 新的最少移动记录！</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <Button onClick={resetGame} className="mt-2" size="sm">
-                  再玩一次
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 统计信息 */}
-        <div className="flex flex-col items-center space-y-4">
-          {stats.gamesPlayed > 0 && (
-            <Card className="w-48 p-3">
-              <h4 className="mb-2 text-sm font-medium text-gray-600">个人记录</h4>
-              <div className="space-y-1 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">最佳时间:</span>
-                  <span className="font-mono">
-                    {stats.bestTime
-                      ? `${Math.floor(stats.bestTime / 60)}:${(stats.bestTime % 60).toString().padStart(2, '0')}`
-                      : '-'}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">最少移动:</span>
-                  <span className="font-mono">{stats.bestMoves || '-'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">完成次数:</span>
-                  <span className="font-mono">{stats.gamesPlayed}</span>
-                </div>
-              </div>
-            </Card>
-          )}
-        </div>
+    <div className="relative flex flex-col items-center gap-4">
+      <div className="grid w-full grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-xl bg-muted px-3 py-2.5">
+        <MoveCounter moves={moves} />
+        <Timer startTime={startTime} completedAt={completedAt} />
+        <Button variant="outline" size="sm" onClick={initializePuzzle}>重新开始</Button>
+      </div>
+      <div
+        role="group"
+        aria-label="图片滑块拼图"
+        className="grid aspect-square w-full max-w-[25rem] gap-1 rounded-xl border border-border bg-muted p-1.5"
+        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: size * size }, (_, index) => {
+          const piece = pieces.find(p => p.currentIndex === index)
+          return (
+            <button
+              key={index}
+              type="button"
+              data-puzzle-tile
+              aria-label={piece?.isEmpty ? '空位' : `图片块 ${(piece?.id ?? index) + 1}`}
+              disabled={isComplete || piece?.isEmpty}
+              onClick={() => movePiece(index)}
+              className={piece?.isEmpty
+                ? 'aspect-square rounded-md border border-dashed border-muted-foreground/50'
+                : 'aspect-square cursor-pointer rounded-md shadow-sm hover:ring-2 hover:ring-primary'}
+              style={piece?.imageStyle}
+            />
+          )
+        })}
       </div>
 
-      <canvas ref={canvasRef} className="hidden" />
+      {stats.gamesPlayed > 0 && (
+        <div className="w-full border-t border-border pt-3 text-sm">
+          <h2 className="mb-2 font-semibold">个人记录</h2>
+          <dl className="grid grid-cols-3 gap-2 text-sm">
+            <div><dt className="text-muted-foreground">最佳时间</dt><dd className="font-semibold tabular-nums">{stats.bestTime ?? '–'} 秒</dd></div>
+            <div><dt className="text-muted-foreground">最少移动</dt><dd className="font-semibold tabular-nums">{stats.bestMoves ?? '–'} 次</dd></div>
+            <div><dt className="text-muted-foreground">完成次数</dt><dd className="font-semibold tabular-nums">{stats.gamesPlayed}</dd></div>
+          </dl>
+        </div>
+      )}
+
+      <GameResultOverlay open={isComplete} eyebrow="完成" title={`完成 ${size}×${size} 图片拼图`}>
+        <p className="mt-2 text-sm text-muted-foreground">用时 {completionTime} 秒，移动 {moves} 次</p>
+        {stats.gamesPlayed > 1 && (
+          <div className="mt-2 text-sm font-medium text-primary">
+            {stats.bestTime === completionTime && <p>新的最佳时间记录！</p>}
+            {stats.bestMoves === moves && <p>新的最少移动记录！</p>}
+          </div>
+        )}
+        <Button className="mt-5 w-full" onClick={initializePuzzle}>再玩一次</Button>
+      </GameResultOverlay>
     </div>
   )
 }

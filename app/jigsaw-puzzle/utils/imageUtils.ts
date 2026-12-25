@@ -1,60 +1,21 @@
-/**
- * 图片处理工具函数
- */
+// Percentages keep the same centered crop on the board, in the tray and in previews.
+type ImageDimensions = { width: number; height: number }
 
-/**
- * 计算保持长宽比的背景图片尺寸
- */
-export const getBackgroundSize = (
-  containerSize: number,
-  size: number,
-  imageDimensions: { width: number; height: number }
-): string => {
-  if (imageDimensions.width === 0 || imageDimensions.height === 0) {
-    return `${containerSize * size}px ${containerSize * size}px`
-  }
-
-  const aspectRatio = imageDimensions.width / imageDimensions.height
-  const totalSize = containerSize * size
-
-  // 使用 cover 的逻辑：确保图片完全覆盖拼图区域
-  if (aspectRatio > 1) {
-    // 宽图：以高度为准，宽度按比例放大
-    return `${totalSize * aspectRatio}px ${totalSize}px`
-  } else {
-    // 高图：以宽度为准，高度按比例放大
-    return `${totalSize}px ${totalSize / aspectRatio}px`
-  }
+function imageSpan(size: number, { width, height }: ImageDimensions) {
+  const ratio = width && height ? width / height : 1
+  return { columns: size * Math.max(1, ratio), rows: size * Math.max(1, 1 / ratio) }
 }
 
-/**
- * 计算背景位置，确保拼图块显示正确的图片区域
- */
-export const getBackgroundPosition = (
-  row: number,
-  col: number,
-  containerSize: number,
-  size: number,
-  imageDimensions: { width: number; height: number }
-): string => {
-  if (imageDimensions.width === 0 || imageDimensions.height === 0) {
-    return `-${col * containerSize}px -${row * containerSize}px`
-  }
+export function getBackgroundSize(size: number, dimensions: ImageDimensions) {
+  const { columns, rows } = imageSpan(size, dimensions)
+  return `${columns * 100}% ${rows * 100}%`
+}
 
-  const aspectRatio = imageDimensions.width / imageDimensions.height
-  const totalSize = containerSize * size
-
-  if (aspectRatio > 1) {
-    // 宽图：需要水平居中
-    const actualWidth = totalSize * aspectRatio
-    const offsetX = (actualWidth - totalSize) / 2
-    return `-${col * containerSize + offsetX / size}px -${row * containerSize}px`
-  } else {
-    // 高图：需要垂直居中
-    const actualHeight = totalSize / aspectRatio
-    const offsetY = (actualHeight - totalSize) / 2
-    return `-${col * containerSize}px -${row * containerSize + offsetY / size}px`
-  }
+export function getBackgroundPosition(row: number, col: number, size: number, dimensions: ImageDimensions) {
+  const { columns, rows } = imageSpan(size, dimensions)
+  const left = (col + (columns - size) / 2) * 100 / (columns - 1)
+  const top = (row + (rows - size) / 2) * 100 / (rows - 1)
+  return `${left}% ${top}%`
 }
 
 /**

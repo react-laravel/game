@@ -15,6 +15,7 @@ import {
   Trees,
 } from 'lucide-react'
 import styles from './ShootingSetup.module.css'
+import { GameHeader } from '@/components/layout/GameHeader'
 import { Button } from '@/components/ui/button'
 import type { CrosshairConfig } from '../utils/crosshairConfig'
 import { CrosshairSettingsSheet } from './CrosshairSettingsSheet'
@@ -23,7 +24,7 @@ import { RecoilControl } from './RecoilControl'
 import { SfxVolumeControl } from './SfxVolumeControl'
 import { sfxVolumePercent } from '../utils/sfxVolume'
 import type { DrillPreset } from '../utils/drillPresets'
-import { drillMetaForPreset, drillPresets } from '../utils/drillPresets'
+import { defaultDrillPreset, drillMetaForPreset, drillPresets } from '../utils/drillPresets'
 import { loadLastConfig } from '../utils/lastConfigStorage'
 import { loadSessionHistory } from '../utils/statsStorage'
 import type {
@@ -75,6 +76,7 @@ const MAP_META: Record<
 }
 
 interface ShootingSetupProps {
+  rulesAction?: ReactNode
   difficulty: ShootingDifficulty
   mapId: ShootingMapId
   modeId: TrainingModeId
@@ -101,6 +103,7 @@ interface ShootingSetupProps {
 }
 
 export function ShootingSetup({
+  rulesAction,
   difficulty,
   mapId,
   modeId,
@@ -137,49 +140,33 @@ export function ShootingSetup({
 
   return (
     <div className={styles.lobby}>
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <Crosshair size={24} />
-          <span>
-            RANGE<span className={styles.brandSuffix}> / 射击训练</span>
-          </span>
-        </div>
-        <div className={styles.tools}>
-          <button type="button" onClick={onViewHistory} aria-label="训练记录与进步">
-            <BarChart3 size={16} />
-            <span>训练记录</span>
-            {sessionCount > 0 && <b>{sessionCount}</b>}
-          </button>
-          <button type="button" onClick={() => setShowCrosshairPanel(true)} aria-label="准星设置">
-            <Crosshair size={16} />
-            <span>准星设置</span>
-          </button>
-        </div>
-      </header>
+      <GameHeader
+        gameId="shooting-range"
+        className="w-full"
+        actions={
+          <>
+            <Button type="button" variant="outline" size="sm" onClick={onViewHistory} aria-label="训练记录与进步">
+              <BarChart3 />
+              <span className="hidden sm:inline">训练记录</span>
+              {sessionCount > 0 && <span className="tabular-nums">{sessionCount}</span>}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setShowCrosshairPanel(true)} aria-label="准星设置">
+              <Crosshair />
+              <span className="hidden sm:inline">准星设置</span>
+            </Button>
+            {rulesAction}
+          </>
+        }
+      />
 
-      <section className={styles.hero}>
+      <section className={styles.hero} aria-label="快速开始">
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>
-            <span /> PRECISION IS A PRACTICE
-          </p>
-          <h1>
-            专注这一刻。
-            <br />
-            <span>让准星更有把握。</span>
-          </h1>
-          <p className={styles.intro}>
-            战术射击场 / 从第一眼定位，到流畅跟枪。
-            <br />
-            选一项训练，在一分钟里找到自己的节奏。
-          </p>
-          <button
-            type="button"
-            className={styles.primary}
-            onClick={() => onQuickStart(drillPresets[0])}
-          >
+          <h2>{defaultDrillPreset.name}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{defaultDrillPreset.subtitle}</p>
+          <Button type="button" className="mt-5" onClick={() => onQuickStart(defaultDrillPreset)}>
             <Play size={16} fill="currentColor" />
-            开始快速训练<span>60s ↗</span>
-          </button>
+            开始快速训练 · {drillMetaForPreset(defaultDrillPreset).duration} 秒
+          </Button>
         </div>
         <div className={styles.heroVisual} aria-hidden="true">
           <svg viewBox="0 0 640 340" fill="none">
@@ -209,45 +196,23 @@ export function ShootingSetup({
               stroke="#e99554"
               strokeWidth="1.5"
             />
-            <rect x="18" y="275" width="80" height="29" fill="#283633" />
-            <text x="30" y="294" fill="#c0c9c1" fontSize="11" fontFamily="monospace">
-              01 / FOCUS
-            </text>
-            <text x="484" y="297" fill="#72857b" fontSize="10" fontFamily="monospace">
-              ACQUIRE. TRACK. HIT.
-            </text>
           </svg>
-          <span className={styles.visualLabel}>
-            THE TRAINING ROOM <span>01 — 03</span>
-          </span>
         </div>
       </section>
 
-      <section className={styles.drills}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <p className={styles.eyebrow}>CHOOSE YOUR PRACTICE</p>
-            <h2>选择训练项目</h2>
-          </div>
-          <span>
-            点击卡片，即刻进入训练 <span>↗</span>
-          </span>
-        </div>
+      <section aria-label="训练项目">
+        <h2 className="mb-3 text-xl font-bold">选择训练项目</h2>
         <div className={styles.drillGrid}>
-          {drillPresets.map((preset, index) => {
+          {drillPresets.map(preset => {
             const meta = drillMetaForPreset(preset)
             return (
               <button
                 key={preset.id}
                 type="button"
                 className={styles.drillCard}
+                aria-label={`开始${preset.name}，${meta.difficulty}，${meta.duration} 秒`}
                 onClick={() => onQuickStart(preset)}
               >
-                <div className={styles.cardTop}>
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <span>{preset.tag.toUpperCase()}</span>
-                  <Play size={14} />
-                </div>
                 <div className={styles.drillArt} aria-hidden="true">
                   <svg viewBox="0 0 180 72" fill="none">
                     {preset.focus === 'humanoid' ? (
@@ -450,7 +415,7 @@ export function ShootingSetup({
           </span>
           <span className={styles.lastConfig}>{lastConfig ? '已载入上次设置' : '准备就绪'}</span>
         </div>
-        <Button onClick={onStart} className="bg-[#d98647] text-white hover:bg-[#c8783e]">
+        <Button onClick={onStart}>
           按当前设置开始 · {selectedMode.name}
           <Play size={13} />
         </Button>

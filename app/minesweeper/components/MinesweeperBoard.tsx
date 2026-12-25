@@ -12,14 +12,14 @@ interface MinesweeperBoardProps {
 
 const NUMBER_COLORS = [
   '',
-  'text-blue-600',
-  'text-green-600',
-  'text-red-600',
-  'text-purple-600',
-  'text-yellow-600',
-  'text-pink-600',
-  'text-gray-600',
-  'text-black',
+  'text-blue-700 dark:text-blue-300',
+  'text-green-700 dark:text-green-300',
+  'text-red-700 dark:text-red-300',
+  'text-purple-700 dark:text-purple-300',
+  'text-yellow-700 dark:text-yellow-300',
+  'text-pink-700 dark:text-pink-300',
+  'text-stone-700 dark:text-stone-300',
+  'text-foreground',
 ]
 
 function getCellContent(cell: Cell): string {
@@ -44,10 +44,10 @@ function getCellAriaLabel(cell: Cell, rowIndex: number, colIndex: number): strin
 
 function getCellStyle(cell: Cell): string {
   const baseStyle =
-    'flex size-8 cursor-pointer select-none items-center justify-center rounded-md border border-border/80 text-sm font-bold transition-colors'
+    'flex aspect-square w-full cursor-pointer select-none items-center justify-center rounded border border-border text-sm font-bold tabular-nums transition-colors'
 
   if (cell.state === 'hidden') {
-    return `${baseStyle} bg-muted hover:bg-muted/70`
+    return `${baseStyle} bg-muted shadow-xs hover:border-primary hover:bg-accent`
   }
   if (cell.state === 'flagged') {
     return `${baseStyle} bg-amber-200 dark:bg-amber-700`
@@ -59,7 +59,7 @@ function getCellStyle(cell: Cell): string {
     return `${baseStyle} bg-red-500 text-white`
   }
 
-  return `${baseStyle} bg-card ${NUMBER_COLORS[cell.neighborCount] ?? ''}`
+  return `${baseStyle} border-transparent bg-card ${NUMBER_COLORS[cell.neighborCount] ?? ''}`
 }
 
 const MinesweeperCell = memo(function MinesweeperCell({
@@ -111,30 +111,33 @@ export function MinesweeperBoard({
   }
 
   return (
-    <div
-      data-testid="minesweeper-board"
-      className="grid gap-0.5 rounded-2xl border border-border/60 bg-card/80 p-2 shadow-sm backdrop-blur-md"
-      style={{
-        gridTemplateColumns: `repeat(${config.cols}, 1fr)`,
-        maxWidth: `${config.cols * 32}px`,
-        touchAction: 'none',
-      }}
-      onContextMenu={event => event.preventDefault()}
-    >
-      {board.map((row, rowIndex) =>
-        row.map((cell, colIndex) => (
-          <MinesweeperCell
-            key={`${rowIndex}-${colIndex}`}
-            cell={cell}
-            rowIndex={rowIndex}
-            colIndex={colIndex}
-            onCellClick={onCellClick}
-            onCellRightClick={onCellRightClick}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          />
-        ))
-      )}
+    <div className="w-full overflow-x-auto">
+      <div
+        data-testid="minesweeper-board"
+        className="mx-auto grid w-full gap-0.5 rounded-2xl border border-border bg-card p-2 shadow-sm"
+        style={{
+          gridTemplateColumns: `repeat(${config.cols}, minmax(0, 1fr))`,
+          maxWidth: config.cols * 38 + 16,
+          minWidth: config.cols * 24 + 16,
+          touchAction: 'manipulation',
+        }}
+        onContextMenu={event => event.preventDefault()}
+      >
+        {board.map((row, rowIndex) =>
+          row.map((cell, colIndex) => (
+            <MinesweeperCell
+              key={`${rowIndex}-${colIndex}`}
+              cell={cell}
+              rowIndex={rowIndex}
+              colIndex={colIndex}
+              onCellClick={onCellClick}
+              onCellRightClick={onCellRightClick}
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            />
+          ))
+        )}
+      </div>
     </div>
   )
 }
